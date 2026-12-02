@@ -176,6 +176,7 @@ Quy tắc mở khóa level: member mở được Level N+1 khi đã `completed` 
 
 - `GET /api/health` trả `{ ok, checks: { database, storage } }`; `200` khi DB OK, `503` khi lỗi. Dùng cho uptime monitor.
 - Header bảo mật đặt trong `next.config.ts`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; HSTS chỉ bật ở production.
+- Proxy chỉ chặn điều hướng trang; request Server Action thiếu phiên vẫn đi qua để `lib/action.ts` trả `UNAUTHENTICATED`, tránh lỗi "unexpected response" do bị redirect sang HTML `/login`.
 - File trong `/api/files/[id]` được cache `private, max-age=3600` và trả `ETag`; trình duyệt nhận `304` khi file không đổi.
 - Trang lỗi: `src/app/error.tsx` (có nút thử lại) và `src/app/not-found.tsx` (404).
 - `src/lib/tiktok-profile.ts` là module dùng chung cho profile và members.

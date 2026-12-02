@@ -14,8 +14,9 @@ export function proxy(request: NextRequest) {
   const hasSession = Boolean(getSessionCookie(request));
   const isPublic =
     PUBLIC_PATHS.includes(pathname) || (process.env.NODE_ENV !== "production" && DEV_PUBLIC_PATHS.includes(pathname));
+  const isServerAction = request.method === "POST" && request.headers.has("next-action");
 
-  if (!hasSession && !isPublic) {
+  if (!hasSession && !isPublic && !isServerAction) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return NextResponse.next();
