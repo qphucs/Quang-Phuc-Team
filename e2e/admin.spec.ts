@@ -1,0 +1,33 @@
+﻿import { expect, test } from "@playwright/test";
+
+test.use({ storageState: "e2e/.auth/e2eowner.json" });
+
+const ADMIN_PAGES = [
+  { path: "/quan-tri", heading: "Tổng quan" },
+  { path: "/quan-tri/thanh-vien", heading: "Thành viên" },
+  { path: "/quan-tri/cai-dat", heading: "Cài đặt" },
+] as const;
+
+test.describe("Khu quản trị", () => {
+  for (const item of ADMIN_PAGES) {
+    test(`${item.heading} mở được`, async ({ page }) => {
+      await page.goto(item.path);
+      await expect(page.getByRole("heading", { name: item.heading, level: 1 })).toBeVisible();
+    });
+  }
+
+  test("Chi tiết thành viên có ID CapCut", async ({ page }) => {
+    await page.goto("/quan-tri/thanh-vien");
+    await page.getByRole("link", { name: /E2E Member/ }).click();
+    await expect(page.getByText("ID CapCut", { exact: true })).toBeVisible();
+  });
+
+  test("Cập nhật ID CapCut của thành viên", async ({ page }) => {
+    await page.goto("/quan-tri/thanh-vien");
+    await page.getByRole("link", { name: /E2E Member/ }).click();
+    await page.getByRole("button", { name: "Sửa thông tin" }).click();
+    await page.getByLabel("ID CapCut").fill("admin-capcut-01");
+    await page.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await expect(page.getByText("admin-capcut-01")).toBeVisible();
+  });
+});

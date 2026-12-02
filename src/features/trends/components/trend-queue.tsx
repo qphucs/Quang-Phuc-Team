@@ -1,0 +1,388 @@
+"use client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, ExternalLink, History, Pin, PinOff, Plus, RefreshCw, Search, TrendingUp, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Sheet } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toaster";
+import { formatRelative } from "@/lib/format";
+import { unwrap } from "@/lib/result";
+import {
+  addTrendAction,
+  getTrendScanStatusAction,
+  listTrendQueueAction,
+  listTrendSkillOptionsAction,
+  runTrendScanAction,
+  setTrendPinAction,
+  setTrendSkillAction,
+  setTrendStatusAction,
+} from "../actions";
+import { addTrendSchema, TREND_TYPES } from "../schemas";
+import type { z } from "zod";
+
+type Status = "pending" | "published" | "rejected";
+type TypeFilter = "all" | (typeof TREND_TYPES)[number];
+type FormValues = z.input<typeof addTrendSchema>;
+
+const TABS = [
+  { value: "pending", label: "Chờ duyệt" },
+  { value: "published", label: "Đã đăng" },
+  { value: "rejected", label: "Đã bỏ" },
+] as const satisfies readonly { value: Status; label: string }[];
+
+const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: "all", label: "Tất cả" },
+  { value: "capcut_edit", label: "Edit CapCut" },
+  { value: "sound", label: "Nhạc" },
+];
+
+export function TrendQueue() {
+  const queryClient = useQueryClient();
+  const [status, setStatus] = useState<Status>("pending");
+  const [type, setType] = useState<TypeFilter>("all");
+  const [q, setQ] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [scanning, setScanning] = useState(false);
+
+  const query = useQuery({
+    queryKey: ["trend-queue", status],
+    queryFn: async () => unwrap(await listTrendQueueAction({ status })),
+  });
+  const skillOptions = useQuery({
+    queryKey: ["trend-skill-options"],
+    queryFn: async () => unwrap(await listTrendSkillOptionsAction({})),
+    staleTime: 60_000,
+  });
+  const scanStatus = useQuery({
+    queryKey: ["trend-scan-status"],
+    queryFn: async () => unwrap(await getTrendScanStatusAction({})),
+  });
+
+  const rows = useMemo(() => query.data ?? [], [query.data]);
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (type !== "all" && row.type !== type) return false;
+      if (!needle) return true;
+      return (row.title ?? "").toLowerCase().includes(needle) || (row.author ?? "").toLowerCase().includes(needle);
+    });
+  }, [rows, q, type]);
+
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["trend-queue"] });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-h1 font-bold">Trend</h1>
+          <p className="mt-1 text-sm text-body">Duyệt trend trước khi thành viên thấy.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            loading={scanning}
+            onClick={async () => {
+              setScanning(true);
+              try {
+                const result = await runTrendScanAction({});
+                if (!result.ok) {
+                  toast.error(result.error.message);
+                  return;
+                }
+                if (result.data.length === 0) {
+                  toast.info("Chưa có nguồn tự động nào được bật.");
+                  return;
+                }
+                const created = result.data.reduce((total, item) => total + item.created, 0);
+                toast.success(`Đã quét ${result.data.length} nguồn, thêm ${created} trend mới.`);
+                refresh();
+                void queryClient.invalidateQueries({ queryKey: ["trend-scan-status"] });
+              } catch {
+                toast.error("Không quét được. Vui lòng thử lại.");
+              } finally {
+                setScanning(false);
+              }
+            }}
+          >
+            <RefreshCw aria-hidden />
+            Quét ngay
+          </Button>
+          <Button onClick={() => setAdding(true)}>
+            <Plus aria-hidden />
+            Thêm trend
+          </Button>
+        </div>
+      </div>
+
+      <SegmentedControl options={TABS} value={status} onChange={setStatus} label="Trạng thái trend" />
+
+      {!query.isPending && !query.isError && rows.length > 0 ? (
+        <>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Tìm theo tiêu đề hoặc tác giả"
+              aria-label="Tìm trend"
+              className="rounded-full pl-11"
+            />
+          </div>
+          <div role="group" aria-label="Lọc theo loại trend" className="flex gap-2">
+            {TYPE_FILTERS.map((f) => (
+              <Chip key={f.value} active={type === f.value} onClick={() => setType(f.value)}>
+                {f.label}
+              </Chip>
+            ))}
+          </div>
+        </>
+      ) : null}
+
+      {query.isPending ? (
+        <Skeleton className="h-40 w-full rounded-md" />
+      ) : query.isError ? (
+        <Card>
+          <p role="alert" className="text-sm text-danger-ink">
+            {query.error.message}
+          </p>
+        </Card>
+      ) : rows.length === 0 ? (
+        <Card>
+          <EmptyState icon={TrendingUp} text="Không có trend nào ở mục này." />
+        </Card>
+      ) : filtered.length === 0 ? (
+        <Card>
+          <EmptyState icon={TrendingUp} text="Không có trend nào phù hợp." />
+        </Card>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {filtered.map((t) => (
+            <li key={t.id}>
+              <Card className="flex gap-3">
+                <div className="flex aspect-[9/16] w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-glass-line bg-surface">
+                  {t.coverUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- remote thumbnail
+                    <img src={t.coverUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+                  ) : (
+                    <TrendingUp className="size-5 text-muted" aria-hidden />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm font-semibold text-ink">{t.title || "Không có tiêu đề"}</p>
+                  <p className="mt-1 truncate text-caption text-muted">
+                    {t.type === "sound" ? "Nhạc" : "Edit CapCut"} · {t.author ? `@${t.author}` : "—"} ·{" "}
+                    {t.source === "manual" ? `thêm bởi ${t.addedByName ?? "?"}` : t.source}
+                  </p>
+                  <p className="text-caption text-muted">
+                    {formatRelative(t.firstSeenAt)} · {Math.round(t.heatScore)} điểm nóng
+                  </p>
+                  {t.note ? <p className="mt-1 line-clamp-2 text-caption text-body">{t.note}</p> : null}
+                  {t.isPinned ? (
+                    <Badge variant="brand" className="mt-1">
+                      <Pin aria-hidden /> Đã ghim
+                    </Badge>
+                  ) : null}
+                  <div className="mt-2">
+                    <Label htmlFor={`trend-skill-${t.id}`} className="text-caption">
+                      Bài cách làm
+                    </Label>
+                    <Select
+                      id={`trend-skill-${t.id}`}
+                      value={t.skillId ?? ""}
+                      disabled={skillOptions.isPending}
+                      onChange={async (e) => {
+                        const skillId = e.target.value || null;
+                        const r = await setTrendSkillAction({ id: t.id, skillId });
+                        if (r.ok) {
+                          toast.success(skillId ? "Đã gắn bài cách làm." : "Đã bỏ bài cách làm.");
+                          refresh();
+                        } else toast.error(r.error.message);
+                      }}
+                    >
+                      <option value="">Chưa gắn bài</option>
+                      {(skillOptions.data ?? []).map((skill) => (
+                        <option key={skill.id} value={skill.id}>
+                          {skill.title}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="secondary">
+                      <a href={t.url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink aria-hidden />
+                        Xem
+                      </a>
+                    </Button>
+                    {status !== "published" ? (
+                      <Button
+                        size="sm"
+                        onClick={async () => {
+                          const r = await setTrendStatusAction({ id: t.id, status: "published" });
+                          if (r.ok) {
+                            toast.success("Đã đăng trend.");
+                            refresh();
+                          } else toast.error(r.error.message);
+                        }}
+                      >
+                        <Check aria-hidden /> Đăng
+                      </Button>
+                    ) : null}
+                    {status !== "rejected" ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={async () => {
+                          const r = await setTrendStatusAction({ id: t.id, status: "rejected" });
+                          if (r.ok) refresh();
+                          else toast.error(r.error.message);
+                        }}
+                      >
+                        <X aria-hidden /> Bỏ
+                      </Button>
+                    ) : null}
+                    {status === "published" ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={async () => {
+                          const r = await setTrendPinAction({ id: t.id, pinned: !t.isPinned });
+                          if (r.ok) refresh();
+                          else toast.error(r.error.message);
+                        }}
+                      >
+                        {t.isPinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+                        {t.isPinned ? "Bỏ ghim" : "Ghim"}
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <History className="size-4 text-muted" aria-hidden />
+          <h2 className="text-h3 font-semibold text-ink">Tình trạng nguồn</h2>
+        </div>
+        {scanStatus.isPending ? (
+          <Skeleton className="h-12 w-full rounded-md" />
+        ) : scanStatus.isError ? (
+          <p role="alert" className="text-sm text-danger-ink">
+            {scanStatus.error.message}
+          </p>
+        ) : scanStatus.data.sources.length === 0 ? (
+          <p className="text-sm text-muted">
+            Chưa có nguồn tự động nào được bật. Trend thêm tay và quét thủ công vẫn dùng bình thường.
+          </p>
+        ) : scanStatus.data.runs.length === 0 ? (
+          <p className="text-sm text-muted">Chưa có lần quét nào. Bấm &quot;Quét ngay&quot; để chạy thử.</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-line-soft">
+            {scanStatus.data.runs.map((run) => (
+              <li key={run.id} className="flex items-center gap-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-ink">{run.source}</p>
+                  <p className="text-caption text-muted">
+                    {formatRelative(run.startedAt)}
+                    {run.ok ? ` · thêm ${run.newCount ?? 0}/${run.foundCount ?? 0}` : ""}
+                  </p>
+                </div>
+                <Badge variant={run.ok ? "success" : "danger"}>{run.ok ? "OK" : "Lỗi"}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Sheet
+        open={adding}
+        onOpenChange={setAdding}
+        title="Thêm trend"
+        description="Dán link TikTok để thêm thủ công. Video CapCut VN được quét tự động."
+      >
+        <AddTrendForm
+          onDone={async () => {
+            setAdding(false);
+            await queryClient.invalidateQueries({ queryKey: ["trend-queue"] });
+          }}
+        />
+      </Sheet>
+    </div>
+  );
+}
+
+function AddTrendForm({ onDone }: { onDone: () => Promise<void> }) {
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    resolver: zodResolver(addTrendSchema),
+    defaultValues: { url: "", type: TREND_TYPES[0], note: "", publishNow: false },
+  });
+
+  const onSubmit = handleSubmit(async (values) => {
+    const result = await addTrendAction(values);
+    if (!result.ok) {
+      const fields = result.error.fields ?? {};
+      for (const [name, message] of Object.entries(fields)) setError(name as keyof FormValues, { message });
+      if (Object.keys(fields).length === 0) toast.error(result.error.message);
+      return;
+    }
+    toast.success("Đã thêm trend.");
+    await onDone();
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <div>
+        <Label htmlFor="trend-url">Link TikTok</Label>
+        <Input
+          id="trend-url"
+          inputMode="url"
+          autoCapitalize="none"
+          placeholder="https://www.tiktok.com/@..."
+          {...register("url")}
+        />
+        <FieldError>{errors.url?.message}</FieldError>
+      </div>
+      <div>
+        <Label htmlFor="trend-type">Loại</Label>
+        <Select id="trend-type" {...register("type")}>
+          <option value="capcut_edit">Edit CapCut</option>
+          <option value="sound">Nhạc</option>
+        </Select>
+      </div>
+      <div>
+        <Label htmlFor="trend-note">Ghi chú cách làm (không bắt buộc)</Label>
+        <Textarea id="trend-note" rows={2} {...register("note")} />
+        <FieldError>{errors.note?.message}</FieldError>
+      </div>
+      <label className="flex min-h-11 items-center gap-3 rounded-md bg-surface/60 px-3 text-sm font-medium text-ink">
+        <input type="checkbox" className="size-5 accent-brand-ink" {...register("publishNow")} />
+        Đăng ngay (không cần duyệt)
+      </label>
+      <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
+        Thêm trend
+      </Button>
+    </form>
+  );
+}
