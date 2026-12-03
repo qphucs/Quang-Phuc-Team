@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, Download, Music2, TrendingUp, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardList, Download, Music2, TrendingUp, type LucideIcon } from "lucide-react";
 import type { Route } from "next";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -6,6 +6,7 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { HomeProgress } from "@/features/skills/components/home-progress";
 import { DIFFICULTY_LABEL } from "@/features/skills/schemas";
 import { listNewestPublishedSkills } from "@/features/skills/service";
+import { getMyTaskCounts } from "@/features/tasks/service";
 import { listFeed } from "@/features/trends/service";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -36,11 +37,12 @@ function greeting(date = new Date()) {
 
 export default async function HomePage() {
   const user = await requireUser();
-  const [capcut, sound, newestSkills, levelStatus] = await Promise.all([
+  const [capcut, sound, newestSkills, levelStatus, taskCounts] = await Promise.all([
     listFeed({ type: "capcut_edit", range: "today" }, user.id),
     listFeed({ type: "sound", range: "today" }, user.id),
     listNewestPublishedSkills(6),
     computeLevelStatus(user.id),
+    getMyTaskCounts(user.id),
   ]);
   const hot = [...capcut, ...sound].sort((a, b) => b.heatScore - a.heatScore).slice(0, 3);
   const unlocked = new Map(levelStatus.levels.map((level) => [level.id, level.unlocked]));
@@ -78,6 +80,31 @@ export default async function HomePage() {
           </Link>
         ))}
       </nav>
+
+      <Link
+        href="/viec"
+        className="group flex items-center gap-3 rounded-lg border border-glass-line bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-float active:translate-y-0 active:scale-[0.99]"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-warning-tint text-warning-ink">
+          <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink">
+            {taskCounts.todo > 0 ? `${taskCounts.todo} việc cần làm` : "Việc của tôi"}
+          </p>
+          <p className="text-caption text-body">
+            {taskCounts.rejected > 0
+              ? `${taskCounts.rejected} việc cần sửa · ${taskCounts.submitted} chờ duyệt`
+              : taskCounts.submitted > 0
+                ? `${taskCounts.submitted} video đang chờ duyệt`
+                : "Xem việc được giao và video đã gửi"}
+          </p>
+        </div>
+        <ChevronRight
+          className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </Link>
 
       <section className="flex flex-col gap-3">
         <div className="flex items-end justify-between">

@@ -103,6 +103,6 @@
 
 - [x] Kéo số liệu kênh TikTok của thành viên (follower, following, like, video; view để sau) — 2026-12-02
 - [ ] API trả phí cho tải & trend
-- [ ] Giao việc / quy trình duyệt video
+- [x] Giao việc / quy trình duyệt video — 2026-12-02
 - [x] Dark mode — 2026-12-02
 - [x] Production hardening: health check, security headers, error pages, ETag — 2026-12-02

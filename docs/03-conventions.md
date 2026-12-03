@@ -1,6 +1,6 @@
 # 03 — Quy ước chung Frontend ↔ Backend — 🔒 KHÓA v1
 
-> Cập nhật: 2026-11-21 · Áp dụng cho mọi dòng code. Code vi phạm = phải sửa trước khi merge.
+> Cập nhật: 2026-12-02 · Áp dụng cho mọi dòng code. Code vi phạm = phải sửa trước khi merge.
 
 ## 1. Nguyên tắc vàng
 
@@ -185,7 +185,7 @@ Wrapper `action()` tự làm: kiểm tra đăng nhập → kiểm tra quyền �
 
 ## 7. Phân quyền
 
-- Quyền đặt tên `tai-nguyen:hanh-dong`: `skill:read`, `skill:write`, `trend:approve`, `member:manage`, `download:use`, `download:view_all`, `admin:manage`, `system:settings`.
+- Quyền đặt tên `tai-nguyen:hanh-dong`: `skill:read`, `skill:write`, `trend:approve`, `member:manage`, `download:use`, `download:view_all`, `admin:manage`, `system:settings`, `task:use`, `task:manage`, `task:review`.
 - `src/lib/permissions.ts` là bảng `role → permissions[]` theo đúng ma trận ở `01-scope.md` mục 3.
 - Giao diện ẩn/hiện theo `can(user, "skill:write")`; server **luôn** kiểm tra lại.
 

@@ -25,5 +25,12 @@ export const AUDIT_LABELS: Record<string, string> = {
   "trend.unpinned": "Bỏ ghim trend",
   "trend.skill_linked": "Gắn bài cách làm",
   "trend.skill_unlinked": "Bỏ bài cách làm",
+  "task.created": "Giao việc",
+  "task.updated": "Cập nhật việc",
+  "task.started": "Bắt đầu làm việc",
+  "task.submitted": "Gửi video",
+  "task.approved": "Duyệt video",
+  "task.rejected": "Yêu cầu sửa video",
+  "task.cancelled": "Hủy việc",
   "settings.trend_auto_publish": "Đổi tự đăng trend",
 };

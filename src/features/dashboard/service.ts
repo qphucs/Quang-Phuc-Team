@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { auditLogs, downloads, learningProgress, skills, trendItems, users } from "@/db/schema";
+import { auditLogs, downloads, learningProgress, skills, trendItems, users, videoTasks } from "@/db/schema";
 import { AUDIT_LABELS } from "@/lib/audit-labels";
 import { startOfTodayInVietnam } from "@/lib/format";
 
@@ -21,6 +21,10 @@ export async function getDashboard() {
     .select({ value: sql<number>`count(*)::int` })
     .from(trendItems)
     .where(eq(trendItems.status, "pending"));
+  const [pendingTasks] = await db
+    .select({ value: sql<number>`count(*)::int` })
+    .from(videoTasks)
+    .where(eq(videoTasks.status, "submitted"));
   const [publishedSkills] = await db
     .select({ value: sql<number>`count(*)::int` })
     .from(skills)
@@ -51,6 +55,7 @@ export async function getDashboard() {
     members: members?.total ?? 0,
     onlineNow: members?.online ?? 0,
     pendingTrends: pendingTrends?.value ?? 0,
+    pendingTasks: pendingTasks?.value ?? 0,
     publishedSkills: publishedSkills?.value ?? 0,
     downloadsToday: downloadsToday?.ok ?? 0,
     failedDownloadsToday: downloadsToday?.failed ?? 0,

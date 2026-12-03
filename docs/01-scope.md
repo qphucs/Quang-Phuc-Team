@@ -1,6 +1,7 @@
 # 01 — Phạm vi dự án (Scope) — ĐÃ CHỐT v1
 
 > Cập nhật: 2026-12-02 · Trạng thái: **Chốt v1** (các mục đánh dấu 🟡 là mặc định Claude đề xuất, chờ bạn xác nhận)
+> Bổ sung 2026-12-02: **Giao việc & duyệt video** (M6) vào giai đoạn 2 — không phải MVP 6 sprint.
 
 ## 1. Định nghĩa sản phẩm (1 câu)
 
@@ -26,11 +27,13 @@
 | Duyệt / ẩn / ghim Trend                         |   ✅    |   ✅    |    ❌    |
 | Tạo / khóa / reset mật khẩu tài khoản member    |   ✅    |   ✅    |    ❌    |
 | Xem tiến độ học + log tải của mọi người         |   ✅    |   ✅    |    ❌    |
+| Nhận việc được giao, bắt đầu làm, gửi video     |   ✅    |   ✅    |    ✅    |
+| Giao việc, duyệt / yêu cầu sửa video            |   ✅    |   ✅    |    ❌    |
 | Tạo / xóa admin, cài đặt hệ thống               |   ✅    |   ❌    |    ❌    |
 
 > Chỉ 3 vai trò. Không thêm vai trò mới khi chưa sửa tài liệu này.
 
-## 4. Các module trong MVP
+## 4. Các module (MVP + giai đoạn 2)
 
 ### M1. Nền tảng (Auth + Admin panel)
 
@@ -83,12 +86,20 @@ Cách hoạt động:
 - Lịch sử tải của mình; admin xem log toàn team.
 - Dùng nguồn **miễn phí** trước; thiết kế sẵn để đổi sang API trả phí sau mà không sửa giao diện.
 
+### M6. Giao việc & duyệt video (giai đoạn 2 — 2026-12-02)
+
+- Admin giao việc làm video cho từng thành viên: tiêu đề, mô tả, deadline, link tham khảo, gắn trend (tuỳ chọn).
+- Thành viên: nhận thông báo, bắt đầu làm, gửi link video + ghi chú; làm lại khi bị yêu cầu sửa.
+- Admin: duyệt hoặc yêu cầu sửa kèm lý do; hủy việc; xem toàn bộ việc theo trạng thái.
+- Trạng thái: mới giao → đang làm → chờ duyệt → đã duyệt / cần sửa; có thể hủy.
+- Realtime + thông báo trong app; mọi thao tác ghi audit log.
+
 ## 5. KHÔNG làm trong MVP (để tránh phình)
 
 - ❌ Trang công khai / giới thiệu agency / nhận khách
 - ❌ Tự đăng ký tài khoản, đăng nhập Google/Facebook
 - ❌ Đồng bộ lịch sử video, view từng video hoặc số liệu phân tích kênh TikTok — để giai đoạn 2 (chỉ lấy hồ sơ công khai cơ bản)
-- ❌ Quản lý công việc, KPI, lương, thu nhập
+- ❌ Quản lý công việc nâng cao: KPI, lương, thu nhập (chỉ giao việc & duyệt video cơ bản — xem M6)
 - ❌ Chat nội bộ
 - ❌ Trend hashtag, trend format nội dung
 - ❌ Giao diện tối (dark mode), đa ngôn ngữ — chỉ tiếng Việt, giao diện sáng

@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
+  ClipboardList,
   Download,
   TrendingUp,
   TriangleAlert,
@@ -98,6 +99,13 @@ export function DashboardView() {
         <Stat icon={Users} label="Thành viên đang làm" value={d.members} tone="brand" href="/quan-tri/thanh-vien" />
         <Stat icon={Activity} label="Đang online" value={d.onlineNow} tone="cyan" href="/quan-tri/thanh-vien" />
         <Stat icon={TrendingUp} label="Trend chờ duyệt" value={d.pendingTrends} tone="violet" href="/quan-tri/trend" />
+        <Stat
+          icon={ClipboardList}
+          label="Video chờ duyệt"
+          value={d.pendingTasks}
+          tone="warning"
+          href="/quan-tri/giao-viec"
+        />
         <Stat
           icon={Download}
           label="Lượt tải thành công hôm nay"

@@ -1,4 +1,4 @@
-import { KeyRound, LayoutDashboard, ChevronRight } from "lucide-react";
+import { ChevronRight, ClipboardList, KeyRound, LayoutDashboard } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -52,6 +52,15 @@ export default async function MePage() {
       <InstallAppCard />
 
       <Card className="divide-y divide-line-soft overflow-hidden p-0">
+        {can(user, "task:use") ? (
+          <Link href="/viec" className={rowClass}>
+            <span className="flex size-9 items-center justify-center rounded-xs bg-surface text-ink">
+              <ClipboardList className="size-4" strokeWidth={1.75} aria-hidden />
+            </span>
+            <span className="flex-1 text-sm font-semibold">Việc của tôi</span>
+            <ChevronRight className="size-5 text-muted" aria-hidden />
+          </Link>
+        ) : null}
         <Link href="/change-password" className={rowClass}>
           <span className="flex size-9 items-center justify-center rounded-xs bg-surface text-ink">
             <KeyRound className="size-4" strokeWidth={1.75} aria-hidden />

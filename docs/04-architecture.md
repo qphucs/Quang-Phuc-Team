@@ -107,6 +107,13 @@ Nguyên tắc:
 - Có nút làm mới thủ công cho từng kênh; không tự đồng bộ định kỳ.
 - Không lưu lịch sử video/view từng video (giai đoạn 2).
 
+### 3.5 Giao việc & duyệt video (giai đoạn 2)
+
+- Admin giao một việc cho một thành viên: tiêu đề, mô tả, deadline, link tham khảo, gắn trend tuỳ chọn. Bảng `video_tasks`.
+- Trạng thái: `assigned → in_progress → submitted → approved | rejected`; admin có thể `cancelled` trước khi duyệt. Bị `rejected` thì thành viên sửa và gửi lại.
+- Thành viên chỉ thấy và thao tác trên việc của mình; admin có `task:review` để duyệt/yêu cầu sửa, `task:manage` để giao/sửa/hủy.
+- Mỗi chuyển trạng thái ghi audit, phát realtime `task.updated` và gửi thông báo trong app cho người liên quan.
+
 ## 4. Database (bản v1)
 
 ```
@@ -118,10 +125,12 @@ users ──< tiktok_channels
   ├──< saved_items (skill | trend)
   ├──< downloads
   ├──< notifications
+  ├──< video_tasks (assignee / người giao)
   └──< audit_logs
 
 trend_items ──< trend_snapshots
-     └── skill_id (gắn bài "cách làm", tuỳ chọn)
+     ├── skill_id (gắn bài "cách làm", tuỳ chọn)
+     └──< video_tasks (việc tham chiếu trend, tuỳ chọn)
 trend_runs
 settings
 ```
@@ -142,6 +151,7 @@ settings
 | **trend_runs**                        | id, source, started_at, finished_at, ok, found_count, new_count, error                                                                                                                                                                                                                                                       |
 | **saved_items**                       | user_id, item_type (`skill\|trend`), item_id, created_at                                                                                                                                                                                                                                                                     |
 | **downloads**                         | id, user_id, source_url, kind, title, author, status (`ok\|failed`), error, created_at                                                                                                                                                                                                                                       |
+| **video_tasks**                       | id, title, brief, assignee_id, assigned_by, trend_id, reference_url, due_at, status (`assigned\|in_progress\|submitted\|approved\|rejected\|cancelled`), submission_url, submission_note, submitted_at, review_note, reviewed_by, reviewed_at                                                                                |
 | **notifications**                     | id, user_id, type, title, link, read_at                                                                                                                                                                                                                                                                                      |
 | **audit_logs**                        | id, actor_id, action, target_type, target_id, meta jsonb, created_at                                                                                                                                                                                                                                                         |
 | **settings**                          | key, value jsonb (vd: `download_daily_limit`, `trend_auto_publish`, `trend_schedule`)                                                                                                                                                                                                                                        |
@@ -158,7 +168,9 @@ Quy tắc mở khóa level: member mở được Level N+1 khi đã `completed` 
 | Học       | Lộ trình Level 1→3 (thẻ khóa/mở) · Tìm kiếm & lọc tag · Chi tiết bài: video, các bước, tài liệu, nút "Đã học"                |
 | Trend     | Tab: Edit CapCut · Nhạc · Đã lưu · Lọc Hôm nay/7 ngày · Chi tiết: video/sound, số liệu, bài "cách làm", nút Tải video TikTok |
 | Tải       | Ô dán link (tự đọc clipboard) · Xem trước · Nút Tải video / Tải ảnh / Tải MP3 · Lịch sử của tôi · Còn X lượt hôm nay         |
-| Tôi       | Hồ sơ, kênh TikTok, đổi mật khẩu, bài đã lưu, (admin) → Quản trị                                                             |
+| Tôi       | Hồ sơ, kênh TikTok, đổi mật khẩu, bài đã lưu, việc của tôi, (admin) → Quản trị                                               |
+
+> **Việc của tôi** (`/viec`) mở từ thẻ trên Trang chủ, mục trong Tôi và thông báo — bottom nav vẫn giữ đúng 5 tab.
 
 **Admin (desktop ưu tiên, vẫn dùng được trên mobile)**
 
@@ -168,6 +180,7 @@ Quy tắc mở khóa level: member mở được Level N+1 khi đã `completed` 
 | Thành viên      | Bảng danh sách + lọc trạng thái · Tạo tài khoản · Chi tiết: hồ sơ, kênh, tiến độ học, lịch sử tải |
 | Skill           | Danh sách bài · Trình soạn bài (upload video/ảnh/file, kéo thả sắp bước) · Quản lý Level          |
 | Trend           | Hàng chờ duyệt (vuốt/duyệt nhanh) · Đã đăng · Thêm thủ công · Tình trạng nguồn quét               |
+| Giao việc       | Tạo việc cho thành viên · Lọc theo trạng thái · Duyệt / yêu cầu sửa video · Hủy việc              |
 | Tiến độ học     | Bảng ma trận người × level                                                                        |
 | Nhật ký         | Audit log · Log tải                                                                               |
 | Cài đặt (owner) | Giới hạn tải, lịch quét, tự đăng trend, quản lý admin                                             |
