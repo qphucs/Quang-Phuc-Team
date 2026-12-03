@@ -21,6 +21,7 @@ import { toast } from "@/components/ui/toaster";
 import { unwrap } from "@/lib/result";
 import { getSkillAction, markCompleteAction, toggleSavedAction } from "../actions";
 import { DIFFICULTY_LABEL } from "../schemas";
+import { isVideoMime } from "../media";
 
 export function SkillDetail({ slug }: { slug: string }) {
   const queryClient = useQueryClient();
@@ -60,7 +61,7 @@ export function SkillDetail({ slug }: { slug: string }) {
     );
   }
 
-  const { skill, steps, attachments, progress, next } = query.data;
+  const { skill, steps, attachments, progress, next, isDraft } = query.data;
   const completed = progress === "completed";
   const saved = progress === "saved";
 
@@ -72,6 +73,12 @@ export function SkillDetail({ slug }: { slug: string }) {
       >
         <ArrowLeft className="size-4" aria-hidden /> Thư viện
       </Link>
+
+      {isDraft ? (
+        <div className="rounded-md border border-warning/30 bg-warning-tint px-3.5 py-3 text-sm font-semibold text-warning-ink">
+          Bản nháp: chỉ quản trị viên thấy trang này. Thành viên sẽ thấy sau khi bạn bấm Đăng bài.
+        </div>
+      ) : null}
 
       {skill.videoKind === "upload" && skill.videoFileId ? (
         <video
@@ -123,7 +130,9 @@ export function SkillDetail({ slug }: { slug: string }) {
         {skill.summary ? <p className="mt-3 text-base text-body">{skill.summary}</p> : null}
       </div>
 
-      <div className={completed ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 sm:grid-cols-2"}>
+      <div
+        className={isDraft ? "hidden" : completed ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 sm:grid-cols-2"}
+      >
         {!completed ? (
           <Button
             variant={saved ? "secondary" : "primary"}
@@ -188,13 +197,25 @@ export function SkillDetail({ slug }: { slug: string }) {
                       {step.body ? <p className="mt-1 text-sm whitespace-pre-line text-body">{step.body}</p> : null}
                     </div>
                   </div>
-                  {step.mediaFileId ? (
+                  {step.mediaFileId && isVideoMime(step.mediaMime) ? (
+                    // Short silent clip of the action: loops like a GIF, never plays sound.
+                    <video
+                      src={`/api/files/${step.mediaFileId}`}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      aria-label={`Clip minh họa bước ${index + 1}`}
+                      className="mx-auto max-h-[70vh] w-full rounded-md border border-glass-line bg-night object-contain shadow-soft"
+                    />
+                  ) : step.mediaFileId ? (
                     // eslint-disable-next-line @next/next/no-img-element -- our own file route
                     <img
                       src={`/api/files/${step.mediaFileId}`}
                       alt={`Minh họa bước ${index + 1}`}
                       loading="lazy"
-                      className="w-full rounded-md border border-glass-line object-cover shadow-soft"
+                      className="mx-auto max-h-[70vh] w-full rounded-md border border-glass-line object-contain shadow-soft"
                     />
                   ) : null}
                 </Card>

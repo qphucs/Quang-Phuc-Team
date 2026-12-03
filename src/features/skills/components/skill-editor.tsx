@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowDown, ArrowUp, FileText, ImagePlus, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, FileText, ImagePlus, Plus, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useFieldArray, useForm, useWatch, type Resolver } from "react-hook-form";
@@ -13,9 +13,11 @@ import { toast } from "@/components/ui/toaster";
 import { saveSkillAction, publishSkillAction, deleteSkillAction } from "../actions";
 import { DIFFICULTIES, DIFFICULTY_LABEL, skillInputSchema, type SkillInput } from "../schemas";
 import { uploadFile } from "@/lib/upload";
+import { stepMediaPurpose } from "../media";
 
 type Initial = {
   id: string;
+  slug: string;
   status: "draft" | "published";
   values: SkillInput;
   coverName: string | null;
@@ -125,6 +127,12 @@ export function SkillEditor({ initial, levels }: { initial?: Initial; levels: Le
               onClick={() => setDeleting(true)}
             >
               <Trash2 className="text-danger-ink" aria-hidden />
+            </Button>
+            <Button asChild variant="ghost">
+              <a href={`/hoc/${initial.slug}`} target="_blank" rel="noopener">
+                <Eye aria-hidden />
+                Xem như học viên
+              </a>
             </Button>
             <Button type="button" variant="secondary" loading={busy === "publish"} onClick={togglePublish}>
               {status === "published" ? "Chuyển về nháp" : "Đăng bài"}
@@ -386,15 +394,15 @@ export function SkillEditor({ initial, levels }: { initial?: Initial; levels: Le
                 <Button asChild variant="secondary" size="sm" loading={busy === `step-${index}`}>
                   <label className="cursor-pointer">
                     <ImagePlus aria-hidden />
-                    Ảnh minh họa
+                    Ảnh / clip minh họa
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                      accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime"
                       className="sr-only"
                       onChange={(e) =>
                         pickFile(
                           e.target.files?.[0],
-                          "image",
+                          stepMediaPurpose(e.target.files?.[0]?.type ?? ""),
                           (id, name) => {
                             setValue(`steps.${index}.mediaFileId`, id);
                             setNames((n) => ({ ...n, [id]: name }));
@@ -406,7 +414,7 @@ export function SkillEditor({ initial, levels }: { initial?: Initial; levels: Le
                   </label>
                 </Button>
                 <span className="text-caption text-muted">
-                  {mediaId ? (names[mediaId] ?? "Đã có ảnh") : "Chưa có ảnh"}
+                  {mediaId ? (names[mediaId] ?? "Đã có media") : "Chưa có ảnh/clip"}
                 </span>
               </div>
             </div>

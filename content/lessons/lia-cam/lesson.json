@@ -1,0 +1,172 @@
+{
+  "slug": "lia-cam-theo-nhip",
+  "title": "Lia cam theo nhịp nhạc từ 1 ảnh",
+  "summary": "Biến 1 ảnh tĩnh thành clip máy quay giật, lia và zoom đúng nhịp nhạc. Công thức: bắt nhịp → keyframe zoom/lia mỗi nhịp → làm mượt đồ thị → lắc trượt + làm mờ nghiêng → lớp đen nháy theo nhịp.",
+  "credit": "Tham khảo kỹ thuật: TikTok @tapeditcapcut3",
+  "difficulty": "intermediate",
+  "durationMin": 20,
+  "tags": ["lia cam", "keyframe", "nhịp", "chuyển cảnh"],
+  "levelNumber": 2,
+  "source": { "video": "../../sources/lia-cam.mp4", "srt": "../../sources/lia-cam.srt" },
+  "cover": { "time": 410, "crop": [119, 131, 338, 602] },
+  "result": { "start": 402, "end": 417, "crop": [119, 131, 338, 602], "width": 360 },
+  "steps": [
+    {
+      "title": "Thêm ảnh và nhạc vào dự án",
+      "body": "Tạo dự án mới, thêm ảnh chính, rồi thêm bài nhạc (hoặc trích xuất âm thanh từ video có sẵn). Kéo ảnh cho dài bằng đoạn nhạc bạn muốn dùng.",
+      "params": ["Ảnh dọc 9:16 là đẹp nhất", "Ảnh dài bằng đoạn nhạc"],
+      "frame": {
+        "time": 13,
+        "marks": [
+          { "type": "box", "x": 288, "y": 832, "w": 286, "h": 74 },
+          { "type": "box", "x": 288, "y": 914, "w": 286, "h": 46 }
+        ]
+      },
+      "clip": { "start": 11, "end": 16, "speed": 1, "caption": "Ảnh ở trên, nhạc ở dưới" }
+    },
+    {
+      "title": "Bắt nhịp nhạc tự động",
+      "body": "Chọn đoạn nhạc → Âm thanh → kéo sang phải chọn Nhịp → bật Tạo tự động. CapCut sẽ đánh dấu các chấm vàng ở mỗi nhịp, đây là mốc để đặt keyframe ở các bước sau.",
+      "params": ["Âm thanh → Nhịp → Tạo tự động", "Chấm vàng trên nhạc = vị trí nhịp"],
+      "frame": { "time": 25, "marks": [{ "type": "circle", "x": 100, "y": 1037, "r": 42 }] },
+      "clip": { "start": 15, "end": 31, "speed": 1.5, "caption": "Âm thanh → Nhịp → Tạo tự động" }
+    },
+    {
+      "title": "Chọn điểm chuyển từ ảnh 1 sang ảnh 2",
+      "body": "Nghe nhạc và tìm nhịp đập mạnh nhất (thường là lúc nhạc dồn). Kéo ảnh 1 tới đúng chấm vàng đó, phần sau là ảnh 2. Đây là khoảnh khắc chuyển cảnh nổi bật nhất của video.",
+      "params": ["Chuyển ảnh ở nhịp mạnh nhất", "Dùng Tách để cắt đúng chấm vàng"],
+      "frame": {
+        "time": 58,
+        "marks": [
+          { "type": "box", "x": 183, "y": 944, "w": 391, "h": 24 },
+          { "type": "circle", "x": 115, "y": 1148, "r": 42 }
+        ]
+      },
+      "clip": { "start": 31, "end": 61, "speed": 2.5, "caption": "Cắt ảnh ở nhịp mạnh nhất" }
+    },
+    {
+      "title": "Đặt keyframe zoom ở mỗi nhịp",
+      "body": "Quay về đầu ảnh 1, đặt keyframe đầu tiên. Ở mỗi chấm vàng tiếp theo, thêm keyframe rồi vào Biến đổi → Nâng cao chỉnh độ phóng to. Zoom nhích lên rồi lùi về tạo cảm giác máy quay giật theo nhạc.",
+      "params": [
+        "Biến đổi → Nâng cao → Thu phóng",
+        "Lần lượt: 105 → 103 → 106 → 109 → 106 → 103 (%)",
+        "Đoạn không có nhịp thì bỏ qua, không đặt keyframe"
+      ],
+      "frame": {
+        "time": 106,
+        "marks": [
+          { "type": "circle", "x": 461, "y": 761, "r": 30 },
+          { "type": "circle", "x": 288, "y": 869, "r": 28 }
+        ]
+      },
+      "clip": { "start": 64, "end": 136, "speed": 5, "caption": "Mỗi nhịp 1 keyframe, đổi % thu phóng" }
+    },
+    {
+      "title": "Lia ảnh sang trái, sang phải",
+      "body": "Ở các nhịp tiếp theo, kéo ảnh sang phải tới khi hiện 2 vạch căn giữa màu trắng, nhịp sau kéo sang trái tới khi hiện vạch, rồi kéo về giữa. Vạch căn giữa giúp mỗi cú lia đều nhau mà không cần nhập số.",
+      "params": ["Phải → trái → về giữa", "Dừng khi hiện 2 vạch căn giữa"],
+      "frame": {
+        "time": 140,
+        "marks": [{ "type": "box", "x": 110, "y": 126, "w": 356, "h": 612 }]
+      },
+      "clip": { "start": 137, "end": 177, "speed": 3, "caption": "Kéo ảnh tới khi hiện vạch căn giữa" }
+    },
+    {
+      "title": "Sau điểm chuyển: zoom tăng dần",
+      "body": "Từ ảnh 2 trở đi, mỗi nhịp tăng thu phóng thêm khoảng 3% để tạo cao trào. Quy luật này dùng được cho mọi bài nhạc: trước điểm chuyển thì nhích lên rồi lùi về, sau điểm chuyển thì tăng đều.",
+      "params": ["Lần lượt: 106 → 103 → 109 → 112 → 115 (%)", "Quy luật: tăng đều +3% mỗi nhịp"],
+      "frame": {
+        "time": 215,
+        "marks": [
+          { "type": "circle", "x": 528, "y": 1063, "r": 38 },
+          { "type": "box", "x": 28, "y": 1042, "w": 450, "h": 42 }
+        ]
+      },
+      "clip": { "start": 191, "end": 236, "speed": 3.5, "caption": "Tăng đều +3% mỗi nhịp" }
+    },
+    {
+      "title": "Làm mượt chuyển động bằng đồ thị",
+      "body": "Chọn ảnh → Đồ thị → chọn Ra chậm dần, áp cho tất cả keyframe. Bước này biến các cú zoom giật cục thành chuyển động như máy quay thật. Đừng bỏ qua!",
+      "params": ["Đồ thị → Ra chậm dần", "Áp cho tất cả keyframe"],
+      "frame": { "time": 248, "marks": [{ "type": "box", "x": 470, "y": 1004, "w": 90, "h": 120 }] },
+      "clip": { "start": 238, "end": 257, "speed": 1.5, "caption": "Đồ thị → Ra chậm dần" }
+    },
+    {
+      "title": "Đoạn không có nhịp: thêm Lắc trượt",
+      "body": "Ở đoạn nhạc không có nhịp đập, thêm Hiệu ứng động → Ra → Lắc trượt, kéo thời lượng đúng 2 giây. Chuyển động lắc giúp đoạn này không bị đứng hình.",
+      "params": ["Hiệu ứng động → Ra → Lắc trượt", "Thời lượng: 2 giây"],
+      "frame": {
+        "time": 290,
+        "marks": [
+          { "type": "circle", "x": 212, "y": 822, "r": 32 },
+          { "type": "box", "x": 156, "y": 924, "w": 128, "h": 128 },
+          { "type": "circle", "x": 512, "y": 1160, "r": 34 }
+        ]
+      },
+      "clip": { "start": 260, "end": 296, "speed": 2.5, "caption": "Ra → Lắc trượt, kéo 2 giây" }
+    },
+    {
+      "title": "Thêm Làm mờ nghiêng cho cú lia thật hơn",
+      "body": "Hiệu ứng → Hiệu ứng video → tìm Làm mờ nghiêng. Vào Tuỳ chỉnh, giảm độ mờ xuống 25. Sao chép hiệu ứng này ra từng đoạn có keyframe cho đến hết video: vệt mờ giả lập máy quay lia nhanh.",
+      "params": ["Hiệu ứng video → Làm mờ nghiêng", "Tuỳ chỉnh → độ mờ 25", "Sao chép ra từng đoạn đến hết video"],
+      "frame": {
+        "time": 311,
+        "marks": [
+          { "type": "box", "x": 248, "y": 920, "w": 206, "h": 48 },
+          { "type": "circle", "x": 115, "y": 1148, "r": 42 }
+        ]
+      },
+      "clip": { "start": 298, "end": 328, "speed": 2, "caption": "Làm mờ nghiêng, độ mờ 25" }
+    },
+    {
+      "title": "Hiệu ứng mở đầu video",
+      "body": "Chọn đoạn đầu ảnh 1 → Hiệu ứng động → Vào → chọn Lắc trượt (hoặc hiệu ứng vào bạn thích), thời lượng 2 giây. Video sẽ mở đầu bằng một cú lắc thay vì hiện lên đột ngột.",
+      "params": ["Hiệu ứng động → Vào → Lắc trượt", "Thời lượng: 2 giây"],
+      "frame": {
+        "time": 345,
+        "marks": [
+          { "type": "circle", "x": 148, "y": 697, "r": 32 },
+          { "type": "box", "x": 158, "y": 795, "w": 124, "h": 106 },
+          { "type": "circle", "x": 512, "y": 1175, "r": 32 }
+        ]
+      },
+      "clip": { "start": 330, "end": 351, "speed": 1.5, "caption": "Vào → Lắc trượt, 2 giây" }
+    },
+    {
+      "title": "Lớp phủ đen nháy theo nhịp",
+      "body": "Lớp phủ → thêm 1 ảnh đen dài hết video, phóng to phủ kín màn hình. Giảm độ trong suốt (độ mờ đục) xuống 20, thêm Hiệu ứng động → Vào → Rõ dần kéo hết. Cuối cùng dùng Tách cắt lớp đen tại mỗi nhịp: màn hình sẽ tối nháy nhẹ theo beat.",
+      "params": [
+        "Lớp phủ: ảnh đen, phủ kín màn hình",
+        "Độ trong suốt: 20",
+        "Vào → Rõ dần, kéo hết",
+        "Tách lớp đen tại mỗi nhịp"
+      ],
+      "frame": {
+        "time": 388,
+        "marks": [
+          { "type": "box", "x": 228, "y": 916, "w": 346, "h": 54 },
+          { "type": "circle", "x": 410, "y": 1145, "r": 42 }
+        ]
+      },
+      "clip": { "start": 352, "end": 400, "speed": 3.5, "caption": "Lớp đen 20%, Rõ dần, tách theo nhịp" }
+    },
+    {
+      "title": "Kiểm tra thành quả",
+      "body": "Phát lại từ đầu: ảnh phải zoom và lia đúng từng nhịp, đoạn không nhịp có lắc trượt, và màn hình tối nháy theo beat. Timeline hoàn chỉnh có lớp ảnh, lớp đen đã tách, nhạc và hiệu ứng.",
+      "params": ["Xem lại toàn bộ trước khi xuất", "Xuất: AI UHD hoặc 1080p"],
+      "frame": {
+        "time": 405,
+        "marks": [
+          { "type": "box", "x": 52, "y": 912, "w": 522, "h": 48 },
+          { "type": "box", "x": 150, "y": 1070, "w": 424, "h": 38 }
+        ]
+      },
+      "clip": { "start": 402, "end": 417, "speed": 1, "caption": "Timeline hoàn chỉnh" }
+    },
+    {
+      "title": "Lỗi hay gặp và bài tập",
+      "body": "Lỗi hay gặp:\n• Quên làm mượt đồ thị → ảnh giật cục, không giống máy quay.\n• Đặt keyframe ở đoạn không có nhịp → chuyển động lệch nhạc.\n• Zoom quá mạnh (trên 120%) → ảnh vỡ nét.\n• Lớp đen để độ trong suốt cao → video tối hẳn.\n\nBài tập: làm lại skill này với 2 ảnh của bạn và một bài nhạc khác. Áp dụng đúng quy luật: trước điểm chuyển nhích lên rồi lùi về, sau điểm chuyển tăng đều +3% mỗi nhịp.",
+      "params": []
+    }
+  ]
+}

@@ -20,7 +20,9 @@
     "seed": "tsx --conditions=react-server --env-file=.env scripts/seed.ts",
     "prepare": "husky",
     "seed:members": "tsx --conditions=react-server --env-file=.env scripts/seed-test-members.ts",
-    "worker": "tsx --conditions=react-server --env-file=.env worker/index.ts"
+    "worker": "tsx --conditions=react-server --env-file=.env worker/index.ts",
+    "lesson:build": "python tools/lesson-builder/build.py",
+    "lesson:import": "tsx --conditions=react-server --env-file=.env scripts/import-lesson.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.7",

@@ -56,3 +56,9 @@ next-env.d.ts
 
 # local agent tooling
 /.claude/
+
+# lesson builder: source videos and generated media stay local (repo is public)
+/content/sources/
+/content/lessons/*/assets/
+/content/lessons/*/raw-frames/
+__pycache__/

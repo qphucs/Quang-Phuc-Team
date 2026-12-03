@@ -246,23 +246,35 @@ export async function listNewestPublishedSkills(limit = 3) {
     .limit(limit);
 }
 
-/** Member view of one published skill, with the viewer's own progress. */
-export async function getPublishedSkillBySlug(slug: string, userId: string) {
-  const [skill] = await db
-    .select()
-    .from(skills)
-    .where(and(eq(skills.slug, slug), eq(skills.status, "published"), isNull(skills.deletedAt)))
-    .limit(1);
+/**
+ * Member view of one skill, with the viewer's own progress.
+ * Members only see published skills. Editors (`canPreview`) may also open drafts, and skip level locks,
+ * so they can check a lesson exactly as a member will see it before publishing.
+ */
+export async function getPublishedSkillBySlug(slug: string, userId: string, canPreview = false) {
+  const visible = canPreview
+    ? and(eq(skills.slug, slug), isNull(skills.deletedAt))
+    : and(eq(skills.slug, slug), eq(skills.status, "published"), isNull(skills.deletedAt));
+  const [skill] = await db.select().from(skills).where(visible).limit(1);
   if (!skill) throw new AppError("NOT_FOUND", "Không tìm thấy bài học này.");
   const levelStatus = await computeLevelStatus(userId);
   const skillLevel = skill.levelId ? levelStatus.levels.find((level) => level.id === skill.levelId) : null;
-  if (skillLevel && !skillLevel.unlocked) {
+  if (!canPreview && skillLevel && !skillLevel.unlocked) {
     throw new AppError("FORBIDDEN", "Bài này thuộc level chưa mở. Hãy hoàn thành các bài bắt buộc ở level trước.");
   }
 
+  // Each step's media may be an image or a short video clip; the client picks the element by mime type.
   const steps = await db
-    .select()
+    .select({
+      id: skillSteps.id,
+      position: skillSteps.position,
+      title: skillSteps.title,
+      body: skillSteps.body,
+      mediaFileId: skillSteps.mediaFileId,
+      mediaMime: files.mime,
+    })
     .from(skillSteps)
+    .leftJoin(files, eq(files.id, skillSteps.mediaFileId))
     .where(eq(skillSteps.skillId, skill.id))
     .orderBy(asc(skillSteps.position));
   const attachments = await db
@@ -299,6 +311,7 @@ export async function getPublishedSkillBySlug(slug: string, userId: string) {
       ...skill,
       youtubeId: embed ? youtubeId(embed) : null,
     },
+    isDraft: skill.status !== "published",
     steps,
     attachments,
     progress: progress?.status ?? null,

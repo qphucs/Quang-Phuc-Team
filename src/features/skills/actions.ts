@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { action } from "@/lib/action";
 import { computeLevelStatus } from "@/lib/levels";
+import { can } from "@/lib/permissions";
 import {
   deleteSkill,
   getPublishedSkillBySlug,
@@ -72,7 +73,7 @@ export const listSkillsAction = action({
 export const getSkillAction = action({
   schema: z.object({ slug: z.string().min(1).max(120) }),
   permission: "skill:read",
-  handler: (input, { user }) => getPublishedSkillBySlug(input.slug, user.id),
+  handler: (input, { user }) => getPublishedSkillBySlug(input.slug, user.id, can(user, "skill:write")),
 });
 
 export const toggleSavedAction = action({
