@@ -86,7 +86,8 @@ export function SkillDetail({ slug }: { slug: string }) {
           playsInline
           preload="metadata"
           src={`/api/files/${skill.videoFileId}`}
-          className="aspect-video w-full overflow-hidden rounded-lg border border-glass-line bg-night shadow-card"
+          // No fixed ratio: lesson videos are often vertical (9:16) phone recordings.
+          className="mx-auto max-h-[70vh] w-full overflow-hidden rounded-lg border border-glass-line bg-night object-contain shadow-card"
         />
       ) : skill.videoKind === "embed" && skill.youtubeId ? (
         <div className="aspect-video w-full overflow-hidden rounded-lg border border-glass-line bg-night shadow-card">
