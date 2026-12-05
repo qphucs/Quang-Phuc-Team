@@ -12,6 +12,11 @@ Writes  content/lessons/<folder>/assets/
           step-XX.mp4   one clip per step: the annotated screenshot for 2.5s, then the real action (sped up)
 
 Media files never go to git (see .gitignore). Requires ffmpeg on PATH and Pillow.
+
+Sources: `source.video` is the default video for every step. A lesson recorded in several files
+(one screen recording per step) can set `"video"` on `cover`, `result`, a step's `frame` or `clip`
+to override it, and a frame can use a ready screenshot with `"image"` instead of `"time"`.
+All paths are relative to the lesson folder.
 """
 from __future__ import annotations
 
@@ -58,10 +63,42 @@ def crop_filter(crop: list[int] | None) -> list[str]:
     return [f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}"] if crop else []
 
 
-def extract_frame(video: Path, at: str | float, out: Path, crop: list[int] | None = None) -> None:
-    vf = ",".join(crop_filter(crop)) or "null"
+def frame_filter(crop: list[int] | None, width: int | None) -> str:
+    # Step stills are annotated at WIDTH px so marks, title band and clip canvas share one scale.
+    return ",".join(crop_filter(crop) + ([f"scale={width}:-2:flags=lanczos"] if width else [])) or "null"
+
+
+def extract_frame(video: Path, at: str | float, out: Path, crop: list[int] | None = None,
+                  width: int | None = None) -> None:
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(to_seconds(at)), "-i", str(video),
-         "-frames:v", "1", "-vf", vf, "-q:v", "2", str(out)])
+         "-frames:v", "1", "-vf", frame_filter(crop, width), "-q:v", "2", str(out)])
+
+
+def convert_image(image: Path, out: Path, crop: list[int] | None = None, width: int | None = None) -> None:
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(image), "-frames:v", "1",
+         "-vf", frame_filter(crop, width), "-q:v", "2", str(out)])
+
+
+def source_of(lesson_dir: Path, spec: dict, node: dict) -> Path:
+    """The node's own "video" if set, else the lesson's default source video."""
+    rel = node.get("video") or spec.get("source", {}).get("video")
+    if not rel:
+        raise SystemExit("no video: set source.video or a per-node \"video\"")
+    video = (lesson_dir / rel).resolve()
+    if not video.exists():
+        raise SystemExit(f"source video not found: {video}")
+    return video
+
+
+def frame_to(lesson_dir: Path, spec: dict, frame: dict, out: Path, width: int | None = None) -> None:
+    """Writes the frame (from "image" or from "video"/source at "time"), optionally scaled to `width`."""
+    if "image" in frame:
+        image = (lesson_dir / frame["image"]).resolve()
+        if not image.exists():
+            raise SystemExit(f"frame image not found: {image}")
+        convert_image(image, out, frame.get("crop"), width)
+    else:
+        extract_frame(source_of(lesson_dir, spec, frame), frame["time"], out, frame.get("crop"), width)
 
 
 def encode_until_small(build_cmd, out: Path) -> None:
@@ -118,16 +155,13 @@ def make_step_clip(video: Path, still: Path, band_height: int, canvas_height: in
 def build(folder: str, frames_only: bool) -> None:
     lesson_dir = ROOT / "content" / "lessons" / folder
     spec = json.loads((lesson_dir / "lesson.json").read_text(encoding="utf-8"))
-    video = (lesson_dir / spec["source"]["video"]).resolve()
-    if not video.exists():
-        raise SystemExit(f"source video not found: {video}")
 
     if frames_only:
         raw = lesson_dir / "raw-frames"
         raw.mkdir(exist_ok=True)
         for i, step in enumerate(spec["steps"], start=1):
             if "frame" in step:
-                extract_frame(video, step["frame"]["time"], raw / f"step-{i:02d}.jpg", step["frame"].get("crop"))
+                frame_to(lesson_dir, spec, step["frame"], raw / f"step-{i:02d}.jpg", WIDTH)
         print(f"raw frames -> {raw}")
         return
 
@@ -136,10 +170,10 @@ def build(folder: str, frames_only: bool) -> None:
         shutil.rmtree(assets)
     assets.mkdir(parents=True)
 
-    extract_frame(video, spec["cover"]["time"], assets / "cover.jpg", spec["cover"].get("crop"))
+    frame_to(lesson_dir, spec, spec["cover"], assets / "cover.jpg")
     result = spec["result"]
-    make_clip(video, result["start"], result["end"], assets / "result.mp4", speed=result.get("speed", 1.0),
-              crop=result.get("crop"), width=result.get("width", WIDTH))
+    make_clip(source_of(lesson_dir, spec, result), result["start"], result["end"], assets / "result.mp4",
+              speed=result.get("speed", 1.0), crop=result.get("crop"), width=result.get("width", WIDTH))
     print("cover + result ok")
 
     for i, step in enumerate(spec["steps"], start=1):
@@ -148,15 +182,15 @@ def build(folder: str, frames_only: bool) -> None:
             print(f"step {i:02d} text only")
             continue
         raw_frame = assets / f"_raw-{i:02d}.jpg"
-        extract_frame(video, frame["time"], raw_frame, frame.get("crop"))
+        frame_to(lesson_dir, spec, frame, raw_frame, WIDTH)
         still = assets / f"step-{i:02d}.jpg"
         band, height = annotate_frame(raw_frame, still, step_number=i, title=step["title"],
                                       params=step.get("params", []), marks=frame.get("marks", []))
         raw_frame.unlink()
         clip = step.get("clip")
         if clip:
-            make_step_clip(video, still, band, height, clip, clip.get("caption", step["title"]),
-                           assets / f"step-{i:02d}.mp4")
+            make_step_clip(source_of(lesson_dir, spec, clip), still, band, height, clip,
+                           clip.get("caption", step["title"]), assets / f"step-{i:02d}.mp4")
         size = (assets / f"step-{i:02d}.mp4").stat().st_size // 1024 if clip else 0
         print(f"step {i:02d} ok ({size} KB)")
 
