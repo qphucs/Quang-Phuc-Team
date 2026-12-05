@@ -98,13 +98,15 @@ export async function setTrendPinned(actor: { id: string }, id: string, pinned: 
 }
 
 /** Members see published trends. `saved` shows the viewer's saved items. */
+/** Guests (userId null) see the feed without saved flags; their "saved" tab is always empty. */
 export async function listFeed(
   input: { type: "capcut_edit" | "sound" | "saved"; range: "today" | "week" },
-  userId: string,
+  userId: string | null,
 ) {
   const since = input.range === "today" ? startOfTodayInVietnam() : new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const conditions = [eq(trendItems.status, "published"), gte(trendItems.firstSeenAt, since)];
   if (input.type !== "saved") conditions.push(eq(trendItems.type, input.type));
+  else if (!userId) conditions.push(sql`false`);
   else
     conditions.push(
       sql`${trendItems.id} in (select ${savedTrends.trendId} from ${savedTrends} where ${savedTrends.userId} = ${userId})`,
@@ -126,7 +128,9 @@ export async function listFeed(
       skillId: trendItems.skillId,
       skillTitle: skills.title,
       skillSlug: skills.slug,
-      saved: sql<boolean>`exists (select 1 from ${savedTrends} where ${savedTrends.trendId} = ${trendItems.id} and ${savedTrends.userId} = ${userId})`,
+      saved: userId
+        ? sql<boolean>`exists (select 1 from ${savedTrends} where ${savedTrends.trendId} = ${trendItems.id} and ${savedTrends.userId} = ${userId})`
+        : sql<boolean>`false`,
     })
     .from(trendItems)
     .leftJoin(skills, and(eq(skills.id, trendItems.skillId), eq(skills.status, "published"), isNull(skills.deletedAt)))

@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { isActive, MAIN_NAV } from "./nav-config";
+import { isActive, mainNavFor } from "./nav-config";
 
-export function BottomNav() {
+export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   return (
     <nav
@@ -12,7 +12,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden"
     >
       <ul className="mx-auto flex h-16 max-w-md items-center gap-1 rounded-full border border-glass-line glass-strong p-1.5 shadow-float">
-        {MAIN_NAV.map(({ href, label, icon: Icon }) => {
+        {mainNavFor(signedIn).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <li key={href} className="flex-1">

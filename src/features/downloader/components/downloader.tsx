@@ -1,5 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSignedIn } from "@/components/layout/signed-in-context";
 import { ClipboardPaste, Clock, Download, FileArchive, ImageOff, Music, Sparkles, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -27,12 +28,14 @@ function formatDuration(sec: number | null) {
 
 export function Downloader({ initialUrl = "" }: { initialUrl?: string }) {
   const queryClient = useQueryClient();
+  const signedIn = useSignedIn();
   const [value, setValue] = useState(initialUrl);
   const [preview, setPreview] = useState<MediaPreview | null>(null);
 
   const history = useQuery({
     queryKey: ["download-history"],
     queryFn: async () => unwrap(await getMyDownloads({})),
+    enabled: signedIn,
   });
   const previewMutation = useMutation({
     mutationFn: async (url: string) => unwrap(await previewDownload({ url })),
@@ -116,48 +119,50 @@ export function Downloader({ initialUrl = "" }: { initialUrl?: string }) {
 
       {preview ? <PreviewCard preview={preview} onDownloaded={refreshAfterDownload} /> : null}
 
-      <Card className="flex flex-col gap-1 p-0">
-        <h2 className="px-4 pt-4 text-h3 font-semibold text-ink">Lịch sử của tôi</h2>
-        {history.isPending ? (
-          <div className="p-4">
-            <Skeleton className="h-12 w-full rounded-md" />
-          </div>
-        ) : history.isError ? (
-          <p role="alert" className="p-4 text-sm text-danger-ink">
-            {history.error.message}
-          </p>
-        ) : history.data.length === 0 ? (
-          <p className="px-4 pt-1 pb-4 text-sm text-muted">Bạn chưa tải gì. Thử dán một link ở trên nhé.</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line-soft px-4 pb-1">
-            {history.data.map((item) => {
-              const kind = item.kind as DownloadKindLabel;
-              return (
-                <li key={item.id} className="flex items-center gap-3 py-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xs bg-surface text-ink">
-                    {kind === "video" ? (
-                      <Video className="size-4" aria-hidden />
-                    ) : kind === "audio" ? (
-                      <Music className="size-4" aria-hidden />
-                    ) : (
-                      <ImageOff className="size-4" aria-hidden />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{item.title || "Không có tiêu đề"}</p>
-                    <p className="text-caption text-muted">
-                      {KIND_LABEL[kind]} · {formatRelative(item.createdAt)}
-                    </p>
-                  </div>
-                  <Badge variant={item.status === "ok" ? "success" : "danger"}>
-                    {item.status === "ok" ? "Xong" : "Lỗi"}
-                  </Badge>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
+      {signedIn ? (
+        <Card className="flex flex-col gap-1 p-0">
+          <h2 className="px-4 pt-4 text-h3 font-semibold text-ink">Lịch sử của tôi</h2>
+          {history.isPending ? (
+            <div className="p-4">
+              <Skeleton className="h-12 w-full rounded-md" />
+            </div>
+          ) : history.isError ? (
+            <p role="alert" className="p-4 text-sm text-danger-ink">
+              {history.error.message}
+            </p>
+          ) : history.data.length === 0 ? (
+            <p className="px-4 pt-1 pb-4 text-sm text-muted">Bạn chưa tải gì. Thử dán một link ở trên nhé.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line-soft px-4 pb-1">
+              {history.data.map((item) => {
+                const kind = item.kind as DownloadKindLabel;
+                return (
+                  <li key={item.id} className="flex items-center gap-3 py-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xs bg-surface text-ink">
+                      {kind === "video" ? (
+                        <Video className="size-4" aria-hidden />
+                      ) : kind === "audio" ? (
+                        <Music className="size-4" aria-hidden />
+                      ) : (
+                        <ImageOff className="size-4" aria-hidden />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{item.title || "Không có tiêu đề"}</p>
+                      <p className="text-caption text-muted">
+                        {KIND_LABEL[kind]} · {formatRelative(item.createdAt)}
+                      </p>
+                    </div>
+                    <Badge variant={item.status === "ok" ? "success" : "danger"}>
+                      {item.status === "ok" ? "Xong" : "Lỗi"}
+                    </Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      ) : null}
     </div>
   );
 }

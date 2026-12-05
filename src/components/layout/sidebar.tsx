@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { APP_NAME, COPY } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
-import { ADMIN_NAV, isActive, MAIN_NAV, type NavItem } from "./nav-config";
+import { ADMIN_NAV, isActive, mainNavFor, type NavItem } from "./nav-config";
 import type { ShellUser } from "./app-shell";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -27,7 +27,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   );
 }
 
-export function Sidebar({ user, isAdmin, isOwner }: { user: ShellUser; isAdmin: boolean; isOwner: boolean }) {
+export function Sidebar({ user, isAdmin, isOwner }: { user: ShellUser | null; isAdmin: boolean; isOwner: boolean }) {
   const pathname = usePathname();
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-glass-line glass-strong lg:flex">
@@ -38,11 +38,11 @@ export function Sidebar({ user, isAdmin, isOwner }: { user: ShellUser; isAdmin: 
         <span className="font-bold text-ink">{APP_NAME}</span>
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeToggle className="size-9" />
-          <NotificationBell />
+          {user ? <NotificationBell /> : null}
         </div>
       </div>
       <nav aria-label="Điều hướng chính" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
-        {MAIN_NAV.map((item) => (
+        {mainNavFor(user !== null).map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} />
         ))}
         {isAdmin ? (
@@ -54,16 +54,18 @@ export function Sidebar({ user, isAdmin, isOwner }: { user: ShellUser; isAdmin: 
           </>
         ) : null}
       </nav>
-      <Link
-        href="/toi"
-        className="m-3 flex items-center gap-3 rounded-md border border-glass-line bg-card-soft p-3 transition-colors hover:bg-card-hover active:scale-[0.99]"
-      >
-        <Avatar name={user.name} src={user.image} size={32} />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
-          <p className="truncate text-caption text-muted">{user.roleLabel}</p>
-        </div>
-      </Link>
+      {user ? (
+        <Link
+          href="/toi"
+          className="m-3 flex items-center gap-3 rounded-md border border-glass-line bg-card-soft p-3 transition-colors hover:bg-card-hover active:scale-[0.99]"
+        >
+          <Avatar name={user.name} src={user.image} size={32} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+            <p className="truncate text-caption text-muted">{user.roleLabel}</p>
+          </div>
+        </Link>
+      ) : null}
     </aside>
   );
 }

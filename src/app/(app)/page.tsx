@@ -11,7 +11,8 @@ import { listFeed } from "@/features/trends/service";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { computeLevelStatus } from "@/lib/levels";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
+import { APP_NAME } from "@/lib/copy";
 
 type Shortcut = {
   href: Route;
@@ -35,17 +36,18 @@ function greeting(date = new Date()) {
   return "Chào buổi tối";
 }
 
+/** Guests see trends and new lessons; progress and tasks appear only for signed-in members. */
 export default async function HomePage() {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const [capcut, sound, newestSkills, levelStatus, taskCounts] = await Promise.all([
-    listFeed({ type: "capcut_edit", range: "today" }, user.id),
-    listFeed({ type: "sound", range: "today" }, user.id),
+    listFeed({ type: "capcut_edit", range: "today" }, user?.id ?? null),
+    listFeed({ type: "sound", range: "today" }, user?.id ?? null),
     listNewestPublishedSkills(6),
-    computeLevelStatus(user.id),
-    getMyTaskCounts(user.id),
+    user ? computeLevelStatus(user.id) : null,
+    user ? getMyTaskCounts(user.id) : null,
   ]);
   const hot = [...capcut, ...sound].sort((a, b) => b.heatScore - a.heatScore).slice(0, 3);
-  const unlocked = new Map(levelStatus.levels.map((level) => [level.id, level.unlocked]));
+  const unlocked = new Map((levelStatus?.levels ?? []).map((level) => [level.id, level.unlocked]));
   const newSkills = newestSkills.filter((skill) => !skill.levelId || unlocked.get(skill.levelId) !== false).slice(0, 3);
   return (
     <div className="flex flex-col gap-6">
@@ -60,10 +62,16 @@ export default async function HomePage() {
         />
         <div className="relative">
           <p className="text-sm font-medium text-body">{greeting()},</p>
-          <h1 className="mt-0.5 text-h1 font-bold">{user.name}</h1>
-          <div className="mt-4">
-            <HomeProgress />
-          </div>
+          <h1 className="mt-0.5 text-h1 font-bold">{user ? user.name : APP_NAME}</h1>
+          {user ? (
+            <div className="mt-4">
+              <HomeProgress />
+            </div>
+          ) : (
+            <Link href="/login" className="mt-4 inline-flex text-sm font-semibold text-brand-ink">
+              Đăng nhập để theo dõi tiến độ học →
+            </Link>
+          )}
         </div>
       </section>
 
@@ -81,30 +89,32 @@ export default async function HomePage() {
         ))}
       </nav>
 
-      <Link
-        href="/viec"
-        className="group flex items-center gap-3 rounded-lg border border-glass-line bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-float active:translate-y-0 active:scale-[0.99]"
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-warning-tint text-warning-ink">
-          <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink">
-            {taskCounts.todo > 0 ? `${taskCounts.todo} việc cần làm` : "Việc của tôi"}
-          </p>
-          <p className="text-caption text-body">
-            {taskCounts.rejected > 0
-              ? `${taskCounts.rejected} việc cần sửa · ${taskCounts.submitted} chờ duyệt`
-              : taskCounts.submitted > 0
-                ? `${taskCounts.submitted} video đang chờ duyệt`
-                : "Xem việc được giao và video đã gửi"}
-          </p>
-        </div>
-        <ChevronRight
-          className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
-          aria-hidden
-        />
-      </Link>
+      {taskCounts ? (
+        <Link
+          href="/viec"
+          className="group flex items-center gap-3 rounded-lg border border-glass-line bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-float active:translate-y-0 active:scale-[0.99]"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-warning-tint text-warning-ink">
+            <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-ink">
+              {taskCounts.todo > 0 ? `${taskCounts.todo} việc cần làm` : "Việc của tôi"}
+            </p>
+            <p className="text-caption text-body">
+              {taskCounts.rejected > 0
+                ? `${taskCounts.rejected} việc cần sửa · ${taskCounts.submitted} chờ duyệt`
+                : taskCounts.submitted > 0
+                  ? `${taskCounts.submitted} video đang chờ duyệt`
+                  : "Xem việc được giao và video đã gửi"}
+            </p>
+          </div>
+          <ChevronRight
+            className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </Link>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <div className="flex items-end justify-between">

@@ -1,6 +1,7 @@
 import {
   BookOpen,
   ClipboardList,
+  LogIn,
   Download,
   House,
   Layers,
@@ -15,16 +16,23 @@ import {
 
 import type { Route } from "next";
 
-export type NavItem = { href: Route; label: string; icon: LucideIcon; ownerOnly?: boolean };
+export type NavItem = { href: Route; label: string; icon: LucideIcon; ownerOnly?: boolean; memberOnly?: boolean };
 
-/** 🔒 Bottom nav — exactly 5 tabs (docs/02-design-system.md §5). */
-export const MAIN_NAV: NavItem[] = [
+/** 🔒 Bottom nav — exactly 5 tabs (docs/02-design-system.md §5). Guests see "Đăng nhập" in place of "Tôi". */
+const MAIN_NAV: NavItem[] = [
   { href: "/", label: "Trang chủ", icon: House },
   { href: "/hoc", label: "Học", icon: BookOpen },
   { href: "/trend", label: "Trend", icon: TrendingUp },
   { href: "/tai", label: "Tải", icon: Download },
-  { href: "/toi", label: "Tôi", icon: User },
+  { href: "/toi", label: "Tôi", icon: User, memberOnly: true },
 ];
+
+const LOGIN_ITEM: NavItem = { href: "/login" as Route, label: "Đăng nhập", icon: LogIn };
+
+/** Main tabs for the current visitor: members get "Tôi", guests get a login tab instead. */
+export function mainNavFor(signedIn: boolean): NavItem[] {
+  return [...MAIN_NAV.filter((item) => !item.memberOnly || signedIn), ...(signedIn ? [] : [LOGIN_ITEM])];
+}
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/quan-tri", label: "Tổng quan", icon: LayoutDashboard },

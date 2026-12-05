@@ -251,14 +251,16 @@ export async function listNewestPublishedSkills(limit = 3) {
  * Members only see published skills. Editors (`canPreview`) may also open drafts, and skip level locks,
  * so they can check a lesson exactly as a member will see it before publishing.
  */
-export async function getPublishedSkillBySlug(slug: string, userId: string, canPreview = false) {
+export async function getPublishedSkillBySlug(slug: string, userId: string | null, canPreview = false) {
   const visible = canPreview
     ? and(eq(skills.slug, slug), isNull(skills.deletedAt))
     : and(eq(skills.slug, slug), eq(skills.status, "published"), isNull(skills.deletedAt));
   const [skill] = await db.select().from(skills).where(visible).limit(1);
   if (!skill) throw new AppError("NOT_FOUND", "Không tìm thấy bài học này.");
-  const levelStatus = await computeLevelStatus(userId);
-  const skillLevel = skill.levelId ? levelStatus.levels.find((level) => level.id === skill.levelId) : null;
+  // Guests (userId null) have no learning progress, so level locks and progress do not apply to them.
+  const levelStatus = userId ? await computeLevelStatus(userId) : null;
+  const skillLevel =
+    levelStatus && skill.levelId ? levelStatus.levels.find((level) => level.id === skill.levelId) : null;
   if (!canPreview && skillLevel && !skillLevel.unlocked) {
     throw new AppError("FORBIDDEN", "Bài này thuộc level chưa mở. Hãy hoàn thành các bài bắt buộc ở level trước.");
   }
@@ -288,11 +290,13 @@ export async function getPublishedSkillBySlug(slug: string, userId: string, canP
     .from(skillAttachments)
     .innerJoin(files, eq(files.id, skillAttachments.fileId))
     .where(eq(skillAttachments.skillId, skill.id));
-  const [progress] = await db
-    .select({ status: learningProgress.status })
-    .from(learningProgress)
-    .where(and(eq(learningProgress.userId, userId), eq(learningProgress.skillId, skill.id)))
-    .limit(1);
+  const [progress] = userId
+    ? await db
+        .select({ status: learningProgress.status })
+        .from(learningProgress)
+        .where(and(eq(learningProgress.userId, userId), eq(learningProgress.skillId, skill.id)))
+        .limit(1)
+    : [undefined];
 
   const ordered = await db
     .select({ id: skills.id, slug: skills.slug, title: skills.title, levelId: skills.levelId })
@@ -300,10 +304,12 @@ export async function getPublishedSkillBySlug(slug: string, userId: string, canP
     .leftJoin(levels, eq(levels.id, skills.levelId))
     .where(and(eq(skills.status, "published"), isNull(skills.deletedAt)))
     .orderBy(asc(levels.sortOrder), asc(levels.number), asc(skills.publishedAt));
-  const unlocked = new Set(levelStatus.levels.filter((level) => level.unlocked).map((level) => level.id));
+  const unlocked = new Set((levelStatus?.levels ?? []).filter((level) => level.unlocked).map((level) => level.id));
   const index = ordered.findIndex((row) => row.id === skill.id);
   const next =
-    index >= 0 ? (ordered.slice(index + 1).find((row) => !row.levelId || unlocked.has(row.levelId)) ?? null) : null;
+    index >= 0
+      ? (ordered.slice(index + 1).find((row) => !row.levelId || !levelStatus || unlocked.has(row.levelId)) ?? null)
+      : null;
 
   const embed = skill.videoKind === "embed" && skill.videoEmbedUrl ? skill.videoEmbedUrl : null;
   return {

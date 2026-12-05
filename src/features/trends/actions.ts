@@ -1,5 +1,5 @@
 "use server";
-import { action } from "@/lib/action";
+import { action, guestAction } from "@/lib/action";
 import {
   addManualTrend,
   getScanStatus,
@@ -41,10 +41,9 @@ export const setTrendPinAction = action({
   handler: (input, { user }) => setTrendPinned(user, input.id, input.pinned),
 });
 
-export const listTrendFeedAction = action({
+export const listTrendFeedAction = guestAction({
   schema: feedSchema,
-  permission: "trend:read",
-  handler: (input, { user }) => listFeed(input, user.id),
+  handler: (input, { user }) => listFeed(input, user?.id ?? null),
 });
 
 export const listTrendQueueAction = action({

@@ -7,10 +7,20 @@ function request(path: string, init?: ConstructorParameters<typeof NextRequest>[
 }
 
 describe("proxy auth gate", () => {
-  it("redirects unauthenticated page requests to login", () => {
-    const response = proxy(request("/"));
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("http://localhost:3001/login");
+  it("redirects unauthenticated requests for member pages to login", () => {
+    for (const path of ["/toi", "/viec", "/quan-tri", "/quan-tri/thanh-vien"]) {
+      const response = proxy(request(path));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("http://localhost:3001/login");
+    }
+  });
+
+  it("lets guests open the public app pages without a session", () => {
+    for (const path of ["/", "/hoc", "/hoc/mot-bai", "/trend", "/tai"]) {
+      const response = proxy(request(path));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+    }
   });
 
   it("lets unauthenticated Server Actions reach the action wrapper", () => {

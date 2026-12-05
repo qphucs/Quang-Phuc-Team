@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toaster";
+import { useSignedIn } from "@/components/layout/signed-in-context";
 import { HOT_THRESHOLD } from "../heat";
 import { listTrendFeedAction, toggleSavedTrendAction } from "../actions";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ function isCapcutUrl(url: string) {
 
 export function TrendFeed({ initialTab = "capcut_edit" }: { initialTab?: Tab }) {
   const queryClient = useQueryClient();
+  const signedIn = useSignedIn();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [range, setRange] = useState<Range>("today");
 
@@ -55,7 +57,12 @@ export function TrendFeed({ initialTab = "capcut_edit" }: { initialTab?: Tab }) 
         </p>
       </div>
 
-      <SegmentedControl options={TABS} value={tab} onChange={setTab} label="Loại trend" />
+      <SegmentedControl
+        options={signedIn ? TABS : TABS.filter((t) => t.value !== "saved")}
+        value={tab}
+        onChange={setTab}
+        label="Loại trend"
+      />
 
       {tab !== "saved" ? (
         <div role="group" aria-label="Khoảng thời gian" className="flex gap-2">
@@ -119,27 +126,29 @@ export function TrendFeed({ initialTab = "capcut_edit" }: { initialTab?: Tab }) 
                   ) : null}
                 </div>
 
-                <button
-                  type="button"
-                  aria-label={t.saved ? "Bỏ lưu" : "Lưu trend"}
-                  className={cn(
-                    "absolute top-2 right-2 flex size-9 items-center justify-center rounded-full ring-1 ring-white/40 backdrop-blur-md transition-colors active:scale-95",
-                    t.saved ? "bg-brand text-night" : "bg-night/25 text-white hover:bg-night/40",
-                  )}
-                  onClick={async () => {
-                    const result = await toggleSavedTrendAction({ trendId: t.id });
-                    if (result.ok) {
-                      toast.success(result.data.saved ? "Đã lưu trend." : "Đã bỏ lưu.");
-                      await queryClient.invalidateQueries({ queryKey: ["trends"] });
-                    } else toast.error(result.error.message);
-                  }}
-                >
-                  {t.saved ? (
-                    <BookmarkCheck className="size-4" aria-hidden />
-                  ) : (
-                    <Bookmark className="size-4" aria-hidden />
-                  )}
-                </button>
+                {signedIn ? (
+                  <button
+                    type="button"
+                    aria-label={t.saved ? "Bỏ lưu" : "Lưu trend"}
+                    className={cn(
+                      "absolute top-2 right-2 flex size-9 items-center justify-center rounded-full ring-1 ring-white/40 backdrop-blur-md transition-colors active:scale-95",
+                      t.saved ? "bg-brand text-night" : "bg-night/25 text-white hover:bg-night/40",
+                    )}
+                    onClick={async () => {
+                      const result = await toggleSavedTrendAction({ trendId: t.id });
+                      if (result.ok) {
+                        toast.success(result.data.saved ? "Đã lưu trend." : "Đã bỏ lưu.");
+                        await queryClient.invalidateQueries({ queryKey: ["trends"] });
+                      } else toast.error(result.error.message);
+                    }}
+                  >
+                    {t.saved ? (
+                      <BookmarkCheck className="size-4" aria-hidden />
+                    ) : (
+                      <Bookmark className="size-4" aria-hidden />
+                    )}
+                  </button>
+                ) : null}
 
                 <div className="absolute inset-x-0 bottom-0 p-3 text-white">
                   <p className="line-clamp-2 text-sm font-semibold">{t.title || "Không có tiêu đề"}</p>

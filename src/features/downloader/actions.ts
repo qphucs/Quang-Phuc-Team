@@ -1,12 +1,11 @@
 "use server";
 import { z } from "zod";
-import { action } from "@/lib/action";
+import { action, guestAction } from "@/lib/action";
 import { listAllDownloads, listMyDownloads, previewMedia } from "./service";
 import { previewSchema } from "./schemas";
 
-export const previewDownload = action({
+export const previewDownload = guestAction({
   schema: previewSchema,
-  permission: "download:use",
   handler: (input) => previewMedia(input.url),
 });
 

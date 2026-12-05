@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toaster";
+import { useSignedIn } from "@/components/layout/signed-in-context";
 import { unwrap } from "@/lib/result";
 import { getSkillAction, markCompleteAction, toggleSavedAction } from "../actions";
 import { DIFFICULTY_LABEL } from "../schemas";
@@ -25,6 +26,7 @@ import { isVideoMime } from "../media";
 
 export function SkillDetail({ slug }: { slug: string }) {
   const queryClient = useQueryClient();
+  const signedIn = useSignedIn();
   const query = useQuery({
     queryKey: ["skill", slug],
     queryFn: async () => unwrap(await getSkillAction({ slug })),
@@ -131,40 +133,46 @@ export function SkillDetail({ slug }: { slug: string }) {
         {skill.summary ? <p className="mt-3 text-base text-body">{skill.summary}</p> : null}
       </div>
 
-      <div
-        className={isDraft ? "hidden" : completed ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 sm:grid-cols-2"}
-      >
-        {!completed ? (
+      {signedIn ? (
+        <div
+          className={
+            isDraft ? "hidden" : completed ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 sm:grid-cols-2"
+          }
+        >
+          {!completed ? (
+            <Button
+              variant={saved ? "secondary" : "primary"}
+              size="lg"
+              onClick={async () => {
+                const result = await toggleSavedAction({ skillId: skill.id });
+                if (result.ok) {
+                  toast.success(result.data.saved ? "Đã lưu bài." : "Đã bỏ lưu.");
+                  refresh();
+                } else toast.error(result.error.message);
+              }}
+            >
+              {saved ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
+              {saved ? "Bỏ lưu" : "Lưu bài"}
+            </Button>
+          ) : null}
           <Button
-            variant={saved ? "secondary" : "primary"}
+            variant={completed ? "secondary" : "primary"}
             size="lg"
             onClick={async () => {
-              const result = await toggleSavedAction({ skillId: skill.id });
+              const result = await markCompleteAction({ skillId: skill.id, completed: !completed });
               if (result.ok) {
-                toast.success(result.data.saved ? "Đã lưu bài." : "Đã bỏ lưu.");
+                toast.success(completed ? "Đã bỏ đánh dấu." : "Đã đánh dấu là đã học. Làm tiếp nhé!");
                 refresh();
               } else toast.error(result.error.message);
             }}
           >
-            {saved ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
-            {saved ? "Bỏ lưu" : "Lưu bài"}
+            <CheckCircle2 aria-hidden />
+            {completed ? "Bỏ đánh dấu đã học" : "Đánh dấu đã học"}
           </Button>
-        ) : null}
-        <Button
-          variant={completed ? "secondary" : "primary"}
-          size="lg"
-          onClick={async () => {
-            const result = await markCompleteAction({ skillId: skill.id, completed: !completed });
-            if (result.ok) {
-              toast.success(completed ? "Đã bỏ đánh dấu." : "Đã đánh dấu là đã học. Làm tiếp nhé!");
-              refresh();
-            } else toast.error(result.error.message);
-          }}
-        >
-          <CheckCircle2 aria-hidden />
-          {completed ? "Bỏ đánh dấu đã học" : "Đánh dấu đã học"}
-        </Button>
-      </div>
+        </div>
+      ) : (
+        <p className="text-sm text-body">Đăng nhập để lưu bài và đánh dấu đã học.</p>
+      )}
 
       {completed ? (
         <div className="flex items-center gap-2.5 rounded-md border border-success/25 bg-success-tint px-3.5 py-3 text-sm font-semibold text-success-ink">

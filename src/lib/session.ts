@@ -36,6 +36,18 @@ async function touchLastSeen(userId: string) {
     );
 }
 
+/**
+ * For pages open to guests: returns the signed-in user, or null for a visitor.
+ * A signed-in user who still must change the password is sent to /change-password.
+ */
+export async function getOptionalUser(): Promise<SessionUser | null> {
+  const session = await getSession();
+  if (!session) return null;
+  if (session.user.mustChangePassword) redirect("/change-password");
+  await touchLastSeen(session.user.id);
+  return session.user;
+}
+
 /** For admin pages: hides the page entirely (404) when the permission is missing. */
 export async function requirePermission(permission: Permission): Promise<SessionUser> {
   const user = await requireUser();

@@ -8,14 +8,17 @@ import { ThemeToggle } from "./theme-toggle";
 
 export type ShellUser = { name: string; image?: string | null; roleLabel: string };
 
-/** Mobile: glass top bar + floating tab bar. Desktop (≥1024px): 240px glass sidebar, content max 1200px. */
+/**
+ * Mobile: glass top bar + floating tab bar. Desktop (≥1024px): 240px glass sidebar, content max 1200px.
+ * `user` is null for guests: no bell, no realtime connection, no member links.
+ */
 export function AppShell({
   user,
   isAdmin,
   isOwner,
   children,
 }: {
-  user: ShellUser;
+  user: ShellUser | null;
   isAdmin: boolean;
   isOwner: boolean;
   children: ReactNode;
@@ -38,14 +41,14 @@ export function AppShell({
         </span>
         <span className="flex items-center gap-2">
           <ThemeToggle />
-          <NotificationBell />
+          {user ? <NotificationBell /> : null}
         </span>
       </header>
       <main className="relative z-10 pb-32 lg:pb-12 lg:pl-60">
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 md:px-6 lg:pt-8">{children}</div>
       </main>
-      <BottomNav />
-      <RealtimeBridge />
+      <BottomNav signedIn={user !== null} />
+      {user ? <RealtimeBridge /> : null}
     </div>
   );
 }

@@ -1,7 +1,8 @@
 # 01 — Phạm vi dự án (Scope) — ĐÃ CHỐT v1
 
-> Cập nhật: 2026-12-02 · Trạng thái: **Chốt v1** (các mục đánh dấu 🟡 là mặc định Claude đề xuất, chờ bạn xác nhận)
+> Cập nhật: 2026-12-06 · Trạng thái: **Chốt v1** (các mục đánh dấu 🟡 là mặc định Claude đề xuất, chờ bạn xác nhận)
 > Bổ sung 2026-12-02: **Giao việc & duyệt video** (M6) vào giai đoạn 2 — không phải MVP 6 sprint.
+> Bổ sung 2026-12-06: **Khách không đăng nhập** được xem Trang chủ, Học, Trend, Tải (xem §2). Thành viên, hồ sơ, việc, tiến độ và admin vẫn cần đăng nhập.
 
 ## 1. Định nghĩa sản phẩm (1 câu)
 
@@ -9,12 +10,12 @@
 
 ## 2. Người dùng
 
-| Chỉ số         | Giá trị                                                                          |
-| -------------- | -------------------------------------------------------------------------------- |
-| Hiện tại       | 20 người                                                                         |
-| 6–12 tháng     | ~100 người                                                                       |
-| Thiết bị chính | **Điện thoại** → thiết kế mobile-first, desktop là phụ (admin hay dùng máy tính) |
-| Truy cập       | **Chỉ nội bộ.** Không có trang công khai, không tự đăng ký. Admin tạo tài khoản. |
+| Chỉ số         | Giá trị                                                                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hiện tại       | 20 người                                                                                                                                      |
+| 6–12 tháng     | ~100 người                                                                                                                                    |
+| Thiết bị chính | **Điện thoại** → thiết kế mobile-first, desktop là phụ (admin hay dùng máy tính)                                                              |
+| Truy cập       | **Nội bộ, nhưng khách không cần đăng nhập để xem** Trang chủ, Học, Trend, Tải (quyết định 2026-12-06). Không tự đăng ký. Admin tạo tài khoản. |
 
 ## 3. Vai trò & quyền (khóa)
 
@@ -32,6 +33,8 @@
 | Tạo / xóa admin, cài đặt hệ thống               |   ✅    |   ❌    |    ❌    |
 
 > Chỉ 3 vai trò. Không thêm vai trò mới khi chưa sửa tài liệu này.
+>
+> **Khách (chưa đăng nhập)** không phải vai trò: không có tài khoản, không có quyền ghi. Chỉ xem được: Trang chủ (bản rút gọn), Học (danh sách + bài đã đăng, không có tiến độ/lưu bài), Trend (không có tab Đã lưu), Tải (không có lịch sử). Không xem được: Hồ sơ, Việc của tôi, Thành viên, Tiến độ, Nhật ký, Admin.
 
 ## 4. Các module (MVP + giai đoạn 2)
 
@@ -82,7 +85,7 @@ Cách hoạt động:
 ### M5. Tải TikTok không logo
 
 - Dán link → xem trước → tải **video không logo (MP4)**, **ảnh slideshow (từng ảnh / zip)**, **âm thanh (MP3)**.
-- Chỉ người đã đăng nhập. **Không giới hạn số lượt** (quyết định 2026-11-22, chủ team chọn để team tải thoải mái). Tải được video, nhạc, từng ảnh và tải cả bài ảnh (slideshow) dưới dạng ZIP.
+- Khách không cần đăng nhập vẫn tải được (quyết định 2026-12-06); khách không có lịch sử tải và không được ghi vào nhật ký. Thành viên đăng nhập có lịch sử. **Không giới hạn số lượt** (quyết định 2026-11-22, chủ team chọn để team tải thoải mái). Tải được video, nhạc, từng ảnh và tải cả bài ảnh (slideshow) dưới dạng ZIP.
 - Lịch sử tải của mình; admin xem log toàn team.
 - Dùng nguồn **miễn phí** trước; thiết kế sẵn để đổi sang API trả phí sau mà không sửa giao diện.
 
@@ -96,7 +99,7 @@ Cách hoạt động:
 
 ## 5. KHÔNG làm trong MVP (để tránh phình)
 
-- ❌ Trang công khai / giới thiệu agency / nhận khách
+- ❌ Trang giới thiệu agency / nhận khách (khách chỉ xem các trang nội bộ đã liệt kê ở §2, không có trang riêng)
 - ❌ Tự đăng ký tài khoản, đăng nhập Google/Facebook
 - ❌ Đồng bộ lịch sử video, view từng video hoặc số liệu phân tích kênh TikTok — để giai đoạn 2 (chỉ lấy hồ sơ công khai cơ bản)
 - ❌ Quản lý công việc nâng cao: KPI, lương, thu nhập (chỉ giao việc & duyệt video cơ bản — xem M6)

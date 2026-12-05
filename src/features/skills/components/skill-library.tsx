@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { useSignedIn } from "@/components/layout/signed-in-context";
 import { BookOpen, CheckCircle2, ChevronRight, Lock, Search } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -38,6 +39,7 @@ type Row = {
 };
 
 export function SkillLibrary() {
+  const signedIn = useSignedIn();
   const [q, setQ] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("all");
   const [view, setView] = useState<View>("all");
@@ -46,13 +48,16 @@ export function SkillLibrary() {
     queryKey: ["skills", q, difficulty],
     queryFn: async () => unwrap(await listSkillsAction({ q: q || undefined, difficulty })),
   });
+  // Learning progress is member-only; guests see the plain library.
   const learning = useQuery({
     queryKey: ["my-learning"],
     queryFn: async () => unwrap(await listMyLearningAction({})),
+    enabled: signedIn,
   });
   const levels = useQuery({
     queryKey: ["levels-progress"],
     queryFn: async () => unwrap(await getMyLevels({})),
+    enabled: signedIn,
   });
 
   const progress = useMemo(() => {
@@ -140,7 +145,7 @@ export function SkillLibrary() {
         aria-label="Lọc theo tiến độ"
         className="-mx-4 no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1"
       >
-        {VIEWS.map((v) => (
+        {(signedIn ? VIEWS : VIEWS.filter((v) => v.value === "all")).map((v) => (
           <Chip key={v.value} active={view === v.value} onClick={() => setView(v.value)}>
             {v.label}
             <span className={view === v.value ? "ml-1.5 text-bg/70" : "ml-1.5 text-muted"}>{viewCounts[v.value]}</span>
