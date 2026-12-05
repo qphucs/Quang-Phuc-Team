@@ -1,0 +1,350 @@
+{
+  "slug": "anh-nhay-theo-nhip",
+  "title": "Ảnh nhảy theo nhịp: keyframe, hiệu ứng và lớp phủ",
+  "summary": "2 ảnh thành clip nhảy theo nhạc: ảnh 1 mờ → rõ, ảnh 2 nảy, lắc, xoay ở từng nhịp, thêm lớp đen nháy, bụi và chớp. Làm lại trên CapCut Android bản Pro.",
+  "credit": "Tham khảo kỹ thuật: TikTok @my.phn95",
+  "difficulty": "intermediate",
+  "durationMin": 40,
+  "tags": ["keyframe", "nhịp", "lớp phủ", "hiệu ứng", "chuyển cảnh"],
+  "levelNumber": 2,
+  "source": { "video": "../../sources/anh-nhay-theo-nhip/result.mp4" },
+  "cover": { "time": 9.5 },
+  "result": { "start": 0, "end": 20.3, "width": 360 },
+  "steps": [
+    {
+      "title": "Thêm 2 ảnh và nhạc vào dự án",
+      "body": "Tạo dự án mới, chọn ảnh 1 (bản chỉnh màu tím) rồi ảnh 2 (bản gốc) theo đúng thứ tự. Sau đó bấm Thêm âm thanh → nhạc trên thiết bị và chọn bài nhạc dùng cho video.",
+      "params": ["Ảnh 1: bản chỉnh màu, ảnh 2: bản gốc", "Âm thanh → Từ thiết bị"],
+      "frame": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-01.mp4",
+        "time": 60,
+        "marks": [{ "type": "box", "x": 290, "y": 770, "w": 150, "h": 40 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-01.mp4",
+        "start": 0,
+        "end": 172,
+        "speed": 8,
+        "caption": "2 ảnh + nhạc từ thiết bị"
+      }
+    },
+    {
+      "title": "Bắt nhịp nhạc tự động",
+      "body": "Chọn nhạc → Nhịp → bật Tạo tự động, kéo thanh về phía Mạnh mẽ để CapCut đánh dấu nhiều nhịp hơn. Lần đầu dùng, CapCut hỏi đồng ý phân tích nhạc: bấm Đồng ý. Các chấm vàng dưới nhạc là mốc đặt hiệu ứng và keyframe ở mọi bước sau.",
+      "params": ["Nhịp → Tạo tự động", "Thanh nhịp: Mạnh mẽ"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-01-nhip-raw.png",
+        "marks": [
+          { "type": "circle", "x": 72, "y": 952, "r": 34 },
+          { "type": "circle", "x": 528, "y": 954, "r": 30 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-02.mp4",
+        "start": 0,
+        "end": 43,
+        "speed": 2,
+        "caption": "Nhịp → Tạo tự động → Mạnh mẽ"
+      }
+    },
+    {
+      "title": "Ảnh 1 dài 5,7 giây, ảnh 2 kéo hết nhạc",
+      "body": "Kéo ảnh 1 dài khoảng 5,7 giây (tới chấm nhịp gần nhất), ảnh 2 kéo dài tới hết nhạc. Mẹo: kéo mép clip sát cạnh màn hình rất dễ trượt quá đà. Cách chắc ăn là kéo dài dư ra, đưa vạch trắng tới đúng mốc rồi bấm Tách và xoá phần thừa. Xoá luôn đoạn Phần kết mặc định ở cuối.",
+      "params": ["Ảnh 1: ~5,7 s", "Ảnh 2: tới hết nhạc", "Dư thì dùng Tách rồi Xoá"],
+      "frame": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-03.mp4",
+        "time": 175,
+        "marks": [
+          { "type": "circle", "x": 112, "y": 960, "r": 36 },
+          { "type": "circle", "x": 288, "y": 712, "r": 30 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-03.mp4",
+        "start": 0,
+        "end": 180,
+        "speed": 8,
+        "caption": "Chỉnh độ dài, Tách phần dư"
+      }
+    },
+    {
+      "title": "Ảnh 1: hiệu ứng động Thu phóng",
+      "body": "Chọn ảnh 1 → Hiệu ứng động → Kết hợp → Cơ bản → Thu phóng 2, kéo thời lượng hết thanh để ảnh zoom suốt 5,8 giây.",
+      "params": ["Hiệu ứng động → Kết hợp → Thu phóng 2", "Thời lượng: kéo hết (5,8 s)"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-03-thu-phong-raw.png",
+        "marks": [
+          { "type": "circle", "x": 288, "y": 654, "r": 34 },
+          { "type": "circle", "x": 493, "y": 835, "r": 64 },
+          { "type": "circle", "x": 536, "y": 952, "r": 28 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-04.mp4",
+        "start": 0,
+        "end": 178,
+        "speed": 7,
+        "caption": "Kết hợp → Thu phóng 2, kéo hết"
+      }
+    },
+    {
+      "title": "Mở đầu bằng hiệu ứng Rõ dần",
+      "body": "Bỏ chọn ảnh, vào Hiệu ứng → Hiệu ứng video → Rõ dần. Tuỳ chỉnh tốc độ khoảng 50–70, rồi kéo thanh hiệu ứng ngắn lại còn 4 nhịp đầu tiên. Video sẽ mở đầu từ màn hình đen rồi rõ dần.",
+      "params": ["Hiệu ứng video → Rõ dần", "Tốc độ: 50–70", "Dài 4 nhịp đầu"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-04-ro-dan-raw.png",
+        "marks": [{ "type": "circle", "x": 373, "y": 982, "r": 30 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-05.mp4",
+        "start": 0,
+        "end": 180,
+        "speed": 7,
+        "caption": "Rõ dần, tốc độ ~60, 4 nhịp"
+      }
+    },
+    {
+      "title": "Cuối ảnh 1: hiệu ứng Mờ dần",
+      "body": "Ở nhịp gần cuối ảnh 1, thêm Hiệu ứng video → Mờ dần, kéo thanh hiệu ứng tới đúng chỗ chuyển sang ảnh 2. Video gốc chỉnh tốc độ 45, nhưng ở bản CapCut Android đang dùng hiệu ứng này không có thông số, cứ để mặc định.",
+      "params": ["Hiệu ứng video → Mờ dần", "Từ nhịp gần cuối tới hết ảnh 1"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-05-mo-dan-raw.png",
+        "marks": [{ "type": "circle", "x": 80, "y": 864, "r": 60 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-07.mp4",
+        "start": 0,
+        "end": 98,
+        "speed": 4,
+        "caption": "Mờ dần ở cuối ảnh 1"
+      }
+    },
+    {
+      "title": "Chuyển cảnh nhanh 0,1 giây",
+      "body": "Bấm ô vuông giữa 2 ảnh để thêm chuyển cảnh. Video gốc dùng Tách (Pro); bản CapCut đang dùng không tìm thấy hiệu ứng này nên dùng phương án video gốc gợi ý: Chia cắt 2. Kéo thời lượng về 0,1 giây cho cú chuyển thật gắt.",
+      "params": ["Chuyển cảnh: Tách hoặc Chia cắt 2", "Thời lượng: 0,1 s"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-06-chuyen-canh-raw.png",
+        "marks": [
+          { "type": "circle", "x": 355, "y": 800, "r": 66 },
+          { "type": "circle", "x": 86, "y": 968, "r": 28 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-08.mp4",
+        "start": 0,
+        "end": 179,
+        "speed": 7,
+        "caption": "Chia cắt 2, 0,1 s"
+      }
+    },
+    {
+      "title": "Ảnh 2: keyframe thu phóng 105% và 110%",
+      "body": "Chọn ảnh 2, đưa vạch trắng tới nhịp đầu tiên của ảnh, bấm nút keyframe (hình thoi có dấu +) rồi vào Biến đổi → Nâng cao → Thu phóng, đặt 105%. Cách 1 nhịp thêm key mới. Ở các nhịp giữa, đổi thu phóng lên 110% rồi về 105%. Khi bảng Nâng cao đang mở, chỉ cần đưa vạch tới nhịp mới và đổi số là CapCut tự tạo keyframe.",
+      "params": ["Biến đổi → Nâng cao → Thu phóng", "105% → 110% → 105% theo nhịp"],
+      "frame": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-09.mp4",
+        "time": 100,
+        "marks": [
+          { "type": "circle", "x": 467, "y": 586, "r": 26 },
+          { "type": "circle", "x": 360, "y": 971, "r": 34 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-09.mp4",
+        "start": 0,
+        "end": 173,
+        "speed": 8,
+        "caption": "Keyframe + Nâng cao → Thu phóng"
+      }
+    },
+    {
+      "title": "Ảnh nảy theo nhịp: trục Y và xoay",
+      "body": "Chuyển sang tab Vị trí. Ở mỗi nhịp, kéo Trục Y lên khoảng −30 rồi nhịp sau trả về 0: ảnh nảy lên xuống đúng beat. Ở vài nhịp nhấn, sang tab Xoay đặt 3° (lần sau −3°) và Trục Y +10, nhịp kế tiếp trả về 0. Cứ lặp lại tới gần cuối ảnh 2.",
+      "params": ["Vị trí → Trục Y: −30 / 0 xen kẽ", "Nhịp nhấn: Xoay ±3° và Y +10", "Thu phóng vẫn xen 105 / 110%"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-07-keyframe-nay-raw.png",
+        "marks": [
+          { "type": "box", "x": 0, "y": 672, "w": 576, "h": 52 },
+          { "type": "box", "x": 0, "y": 906, "w": 576, "h": 44 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-10.mp4",
+        "start": 0,
+        "end": 136,
+        "speed": 6,
+        "caption": "Mỗi nhịp 1 key: Y −30 / 0"
+      }
+    },
+    {
+      "title": "Đoạn kết: ảnh bay lên, rơi xuống, thu nhỏ",
+      "body": "Gần cuối ảnh 2: key kéo ảnh xuống một chút → key kéo ảnh lên hết khỏi khung → key gần cuối kéo ảnh xuống hết → key cuối cùng đưa ảnh về giữa và thu nhỏ khoảng 80%. Kéo ảnh bằng tay trên khung xem trước cho nhanh, rồi chỉnh số cho chính xác.",
+      "params": ["Xuống → lên hết → xuống hết → về giữa", "Key cuối: Thu phóng ~80%"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-10-ket-thu-nho-raw.png",
+        "marks": [{ "type": "box", "x": 176, "y": 109, "w": 229, "h": 403 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-16.mp4",
+        "start": 0,
+        "end": 179,
+        "speed": 7,
+        "caption": "4 key kết thúc"
+      }
+    },
+    {
+      "title": "Làm mượt 2 key cuối bằng đồ thị",
+      "body": "Đưa vạch tới key áp chót, bấm biểu tượng đồ thị cạnh nút keyframe → Ra chậm dần. Làm tương tự với key trước đó. Ảnh sẽ trượt mượt rồi chậm lại khi về vị trí, không bị giật.",
+      "params": ["Đồ thị → Ra chậm dần", "Áp cho 2 đoạn key cuối"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-11-do-thi-raw.png",
+        "marks": [{ "type": "circle", "x": 458, "y": 907, "r": 44 }]
+      }
+    },
+    {
+      "title": "Hiệu ứng Làm mờ nghiêng",
+      "body": "Đưa vạch tới nhịp đầu ảnh 2, vào Hiệu ứng → Hiệu ứng video. Gõ tìm Làm mờ nghiêng (hoặc bấm ô tìm kiếm có gợi ý \"mờ\"). Vào Tuỳ chỉnh, giảm Mờ xuống khoảng 30. Không có Pro thì dùng Mờ dọc.",
+      "params": ["Hiệu ứng video → Làm mờ nghiêng (Pro)", "Tuỳ chỉnh → Mờ ~30", "Miễn phí: Mờ dọc"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-12-lam-mo-nghieng-raw.png",
+        "marks": [{ "type": "box", "x": 154, "y": 864, "w": 131, "h": 128 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-17.mp4",
+        "start": 0,
+        "end": 174,
+        "speed": 8,
+        "caption": "Tìm Làm mờ nghiêng, Mờ 30"
+      }
+    },
+    {
+      "title": "Vật thể Tất cả, kéo ngắn rồi nhân ra mọi nhịp",
+      "body": "Chọn thanh hiệu ứng → Vật thể → Tất cả video. Kéo thanh ngắn lại còn chưa tới 1 nhịp. Bấm Nhân đôi: bản sao hiện ở hàng dưới, giữ và kéo nó sang chấm nhịp kế tiếp. Lặp lại tới hết ảnh 2. Bản sao nằm hàng trên hay hàng dưới đều được, miễn là đúng nhịp. Thanh dài hơn 1 nhịp sẽ đè lên nhau và CapCut không cho thả.",
+      "params": ["Vật thể → Tất cả video", "Dài < 1 nhịp", "Nhân đôi → kéo tới nhịp kế tiếp"],
+      "frame": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-30.mp4",
+        "time": 100,
+        "marks": [{ "type": "box", "x": 0, "y": 744, "w": 304, "h": 96 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-31.mp4",
+        "start": 0,
+        "end": 157,
+        "speed": 7,
+        "caption": "Nhân đôi, kéo ra từng nhịp"
+      }
+    },
+    {
+      "title": "Hiệu ứng Lắc",
+      "body": "Thêm Hiệu ứng video → Lắc ở đầu ảnh 2. Tuỳ chỉnh tốc độ khoảng 8 và cường độ khoảng 5 (thanh trượt không hiện số, kéo về gần đầu thanh). Video gốc kéo ngắn rồi nhân đôi ra từng nhịp như bước trước. Bài làm mẫu này để 1 thanh Lắc dài hết ảnh 2 vì lắc vốn liên tục, nhìn gần như nhau.",
+      "params": ["Hiệu ứng video → Lắc", "Tốc độ ~8, cường độ ~5", "Kéo hết ảnh 2 hoặc nhân ra từng nhịp"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-13-lac-thong-so-raw.png",
+        "marks": [
+          { "type": "circle", "x": 144, "y": 912, "r": 26 },
+          { "type": "circle", "x": 144, "y": 965, "r": 26 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-32.mp4",
+        "start": 0,
+        "end": 174,
+        "speed": 7,
+        "caption": "Lắc: tốc độ 8, cường độ 5"
+      }
+    },
+    {
+      "title": "Lớp phủ màu đen trên ảnh 2",
+      "body": "Lớp phủ → Thêm lớp phủ → chọn 1 ảnh màu đen, đặt từ đầu ảnh 2. Kéo góc phóng to cho phủ kín khung. Vào Nối, giữ chế độ Bình thường, kéo độ mờ đục về 25. Kéo lớp phủ dài tới hết ảnh 2; dư thì Tách ở cuối video rồi Xoá phần thừa.",
+      "params": ["Lớp phủ: ảnh màu đen, phủ kín", "Nối → độ mờ đục 25", "Dài tới hết ảnh 2"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-14-lop-phu-den-25-raw.png",
+        "marks": [{ "type": "circle", "x": 154, "y": 942, "r": 28 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-33.mp4",
+        "start": 0,
+        "end": 179,
+        "speed": 7,
+        "caption": "Ảnh đen, Nối 25, phủ kín"
+      }
+    },
+    {
+      "title": "Lớp đen: Rõ dần 0,5 s, tách ở từng nhịp",
+      "body": "Chọn lớp đen → Hiệu ứng động → Vào → Cơ bản → Rõ dần, thời lượng 0,5 s. Sau đó đưa vạch tới từng chấm nhịp và bấm Tách. Lưu ý: đoạn vừa tách KHÔNG giữ hiệu ứng động, nên phải chọn từng đoạn và thêm lại Rõ dần (kéo hết thanh). Kết quả: màn hình tối nháy nhẹ ở mỗi nhịp.",
+      "params": ["Vào → Rõ dần 0,5 s", "Tách ở mỗi nhịp", "Thêm lại Rõ dần cho từng đoạn"],
+      "frame": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-36.mp4",
+        "time": 140,
+        "marks": [{ "type": "box", "x": 208, "y": 744, "w": 368, "h": 50 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-35.mp4",
+        "start": 0,
+        "end": 158,
+        "speed": 7,
+        "caption": "Tách lớp đen ở từng nhịp"
+      }
+    },
+    {
+      "title": "Lớp phủ bụi",
+      "body": "Thêm lớp phủ là một video bụi (nền đen, hạt trắng), đặt từ đầu ảnh 2 và phóng to phủ kín. Âm lượng về 0, vào Nối chọn Bộ lọc: nền đen biến mất, chỉ còn hạt bụi bay trên ảnh. Phần dư sau cuối video thì Tách và Xoá.",
+      "params": ["Lớp phủ: video bụi", "Âm lượng: 0", "Nối → Bộ lọc"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-15b-bui-bo-loc-raw.png",
+        "marks": [{ "type": "circle", "x": 274, "y": 856, "r": 44 }]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-47.mp4",
+        "start": 0,
+        "end": 169,
+        "speed": 7,
+        "caption": "Bụi: tắt tiếng, Nối Bộ lọc"
+      }
+    },
+    {
+      "title": "Lớp phủ nháy ở ảnh 2",
+      "body": "Thêm 1 lớp phủ nháy (video chớp trắng đen) dài 2 nhịp, tắt tiếng. Vào Nối chọn Làm tối, độ mờ đục 10. Bấm Nhân đôi và đặt các bản sao ở chỗ bạn thích trên ảnh 2.",
+      "params": ["Lớp phủ nháy dài 2 nhịp", "Nối → Làm tối, 10", "Nhân đôi, đặt tự do"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-16-nhay-lam-toi-10-raw.png",
+        "marks": [
+          { "type": "circle", "x": 120, "y": 856, "r": 44 },
+          { "type": "circle", "x": 77, "y": 942, "r": 26 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-48.mp4",
+        "start": 0,
+        "end": 126,
+        "speed": 5,
+        "caption": "Nháy: Làm tối 10, nhân đôi"
+      }
+    },
+    {
+      "title": "Xuất video 1080p",
+      "body": "Bấm vào ô chất lượng cạnh nút Xuất, chọn 1080p, 30 khung hình/giây. Tắt AI Ultra HD nếu muốn xuất nhanh. Bấm Xuất, chọn Lưu về thiết bị (không chọn Đăng làm mẫu).",
+      "params": ["1080p, 30 fps", "Lưu về thiết bị"],
+      "frame": {
+        "image": "../../sources/anh-nhay-theo-nhip/shots/k-17-xuat-1080p-raw.png",
+        "marks": [
+          { "type": "circle", "x": 288, "y": 243, "r": 30 },
+          { "type": "circle", "x": 528, "y": 114, "r": 30 }
+        ]
+      },
+      "clip": {
+        "video": "../../sources/anh-nhay-theo-nhip/rec/rec-49.mp4",
+        "start": 0,
+        "end": 70,
+        "speed": 3,
+        "caption": "1080p → Lưu về thiết bị"
+      }
+    },
+    {
+      "title": "Khác biệt phiên bản, lỗi hay gặp và bài tập",
+      "body": "Khác video gốc (do bản CapCut Android đang dùng):\n• Không có chuyển cảnh Tách → dùng Chia cắt 2.\n• Mờ dần không có thông số tốc độ.\n• Rõ dần/Mờ dần thêm từ Hiệu ứng ở thanh công cụ chính để có thanh riêng, kéo ngắn được.\n• Lắc để 1 thanh dài thay vì nhân từng nhịp.\n\nLỗi hay gặp:\n• Kéo mép clip sát cạnh màn hình → trượt quá đà. Dùng Tách + Xoá.\n• Hiệu ứng dài hơn 1 nhịp → bản sao đè nhau, không thả được.\n• Quên thêm lại Rõ dần sau khi tách lớp đen → chỉ đoạn đầu nháy.\n\nBài tập: làm lại với 2 ảnh của bạn và một bài nhạc khác, giữ đúng thứ tự các bước trên.",
+      "params": []
+    }
+  ]
+}
