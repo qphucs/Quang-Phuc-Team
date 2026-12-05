@@ -1,4 +1,13 @@
-import { BookOpen, ChevronRight, ClipboardList, Download, Music2, TrendingUp, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  ChevronRight,
+  ClipboardList,
+  Download,
+  Images,
+  Music2,
+  TrendingUp,
+  type LucideIcon,
+} from "lucide-react";
 import type { Route } from "next";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -88,6 +97,21 @@ export default async function HomePage() {
           </Link>
         ))}
       </nav>
+
+      <Link
+        href={"/tu-lieu" as Route}
+        className="group flex items-center gap-3 rounded-lg border border-glass-line bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-float active:translate-y-0 active:scale-[0.99]"
+      >
+        <IconTile icon={Images} tone="violet" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink">Tư liệu quý</p>
+          <p className="text-caption text-body">Album ảnh edit của team: xem và tải về</p>
+        </div>
+        <ChevronRight
+          className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </Link>
 
       {taskCounts ? (
         <Link

@@ -16,7 +16,7 @@ describe("proxy auth gate", () => {
   });
 
   it("lets guests open the public app pages without a session", () => {
-    for (const path of ["/", "/hoc", "/hoc/mot-bai", "/trend", "/tai"]) {
+    for (const path of ["/", "/hoc", "/hoc/mot-bai", "/trend", "/tai", "/tu-lieu"]) {
       const response = proxy(request(path));
       expect(response.status).toBe(200);
       expect(response.headers.get("x-middleware-next")).toBe("1");

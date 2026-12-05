@@ -64,6 +64,13 @@
       "when": 1796220777845,
       "tag": "0008_nervous_captain_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796496355724,
+      "tag": "0009_careless_thundra",
+      "breakpoints": true
     }
   ]
 }

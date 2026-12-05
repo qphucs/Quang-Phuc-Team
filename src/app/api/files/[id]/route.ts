@@ -1,6 +1,6 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { files, skillAttachments, skills, skillSteps, users } from "@/db/schema";
+import { files, galleryItems, skillAttachments, skills, skillSteps, users } from "@/db/schema";
 import { AppError, ERROR_CODES } from "@/lib/errors";
 import { can } from "@/lib/permissions";
 import { getSession } from "@/lib/session";
@@ -23,6 +23,12 @@ async function memberCanRead(fileId: string, signedIn: boolean): Promise<boolean
       .limit(1);
     if (avatar) return true;
   }
+  const [inAlbum] = await db
+    .select({ id: galleryItems.id })
+    .from(galleryItems)
+    .where(eq(galleryItems.fileId, fileId))
+    .limit(1);
+  if (inAlbum) return true;
   const [row] = await db
     .select({ id: skills.id })
     .from(skills)
@@ -43,6 +49,7 @@ async function memberCanRead(fileId: string, signedIn: boolean): Promise<boolean
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const asDownload = new URL(request.url).searchParams.get("download") === "1";
   const session = await getSession();
   if (!UUID.test(id)) return Response.json({ ok: false, error: { code: "NOT_FOUND" } }, { status: 404 });
 
@@ -68,7 +75,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       ETag: etag,
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition":
-        file.kind === "document" ? `attachment; filename*=UTF-8''${encodeURIComponent(file.originalName)}` : "inline",
+        file.kind === "document" || asDownload
+          ? `attachment; filename*=UTF-8''${encodeURIComponent(file.originalName)}`
+          : "inline",
     };
     if (result.status === 416) {
       return new Response(null, {

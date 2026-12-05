@@ -417,6 +417,23 @@ export const settings = pgTable("settings", {
   ...timestamps,
 });
 
+/* ---------- Tư liệu quý: photo album (M7) ---------- */
+
+export const galleryItems = pgTable(
+  "gallery_items",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    fileId: uuid()
+      .notNull()
+      .unique()
+      .references(() => files.id, { onDelete: "cascade" }),
+    takenAt: timestamp({ withTimezone: true }).notNull(),
+    addedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("gallery_items_taken_idx").on(t.takenAt)],
+);
+
 export type UserRole = (typeof userRole.enumValues)[number];
 export type UserStatus = (typeof userStatus.enumValues)[number];
 export type VideoTaskStatus = (typeof videoTaskStatus.enumValues)[number];

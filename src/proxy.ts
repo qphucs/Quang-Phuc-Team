@@ -2,7 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Routes reachable without a session: guests can browse these (docs/01-scope.md §2). */
-const GUEST_PATHS = ["/", "/login", "/trend", "/tai"];
+const GUEST_PATHS = ["/", "/login", "/trend", "/tai", "/tu-lieu"];
 const GUEST_PREFIXES = ["/hoc"];
 const DEV_PUBLIC_PATHS = ["/kitchen-sink"];
 

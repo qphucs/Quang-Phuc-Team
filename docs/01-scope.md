@@ -97,6 +97,14 @@ Cách hoạt động:
 - Trạng thái: mới giao → đang làm → chờ duyệt → đã duyệt / cần sửa; có thể hủy.
 - Realtime + thông báo trong app; mọi thao tác ghi audit log.
 
+### M7. Tư liệu quý (album ảnh — 2026-12-06)
+
+- Album ảnh edit CapCut của team, hiển thị như một album: lưới ảnh nhóm theo tháng, mới nhất trước.
+- **Khách và thành viên** đều xem và tải được từng ảnh (không có tên ảnh, không có mô tả).
+- Admin và chủ team: thêm nhiều ảnh cùng lúc, xóa ảnh, sửa ngày của ảnh (dùng để sắp xếp).
+- Ảnh lưu như file thường (bảng `files`); không có video trong album (video giữ ở Skill).
+- Lối vào: thẻ trên Trang chủ; không thêm tab vào thanh điều hướng.
+
 ## 5. KHÔNG làm trong MVP (để tránh phình)
 
 - ❌ Trang giới thiệu agency / nhận khách (khách chỉ xem các trang nội bộ đã liệt kê ở §2, không có trang riêng)
